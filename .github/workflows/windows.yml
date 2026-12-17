@@ -1,7 +1,7 @@
 name: Windows tests, build and Defender
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -11,12 +11,12 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm test
       - name: Windows PowerShell tests
@@ -33,32 +33,36 @@ jobs:
         run: node node_modules/electron-builder/cli.js --win portable --x64 --publish never "-c.compression=normal" "-c.win.signAndEditExecutable=false"
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Verify website EXE and scan both copies with Defender
-        if: always() && !cancelled()
+      - name: Defender scan of new portable package and expanded directory
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $status = Get-MpComputerStatus
-          if (!$status.AntivirusEnabled -or !$status.AMServiceEnabled) { throw 'Defender unavailable on this runner' }
+          if (!$status.AntivirusEnabled -or !$status.AMServiceEnabled) { throw 'Defender unavailable' }
           Update-MpSignature
           Get-MpComputerStatus | Select-Object AMEngineVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
-          $name = 'OCBro-Gaming-Optimizer-v1.10.0.exe'
-          $folder = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'official-release')
-          $dest = Join-Path $folder $name
-          Invoke-WebRequest "https://abu520.fun/dl/$name" -OutFile $dest
-          if ((Get-FileHash $dest).Hash -ne '04CC43C38F88DB816AD30CA8C3103004F6403986727D611D20172F1D5F86E0B6') { throw 'Website hash mismatch' }
           $mp = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
-          $targets = @($folder.FullName)
-          if (Test-Path dist) { $targets += (Resolve-Path dist).Path }
-          foreach ($target in $targets) {
-            & $mp -Scan -ScanType 3 -File $target -DisableRemediation
-            if ($LASTEXITCODE -ne 0) { throw "Defender scan did not pass for $target" }
-          }
-          Get-FileHash $dest | Format-List
-          if (Test-Path dist) { Get-FileHash dist/*.exe | Format-List }
-      - uses: actions/upload-artifact@v4
+          $exe = @(Get-ChildItem dist/*.exe)
+          if ($exe.Count -ne 1) { throw 'Expected one portable build' }
+          & $mp -Scan -ScanType 3 -File (Resolve-Path dist).Path -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw 'Defender scan did not pass' }
+          Get-FileHash $exe[0].FullName | Format-List
+      - name: Launch portable UI in screenshot mode without applying settings
+        shell: pwsh
+        run: |
+          $env:OCBRO_SHOT = '1'
+          $app = Get-ChildItem dist/*.exe
+          $proc = Start-Process -FilePath $app.FullName -PassThru
+          if (!$proc.WaitForExit(120000)) { throw 'UI timeout' }
+          if ($proc.ExitCode -ne 0) { throw "Exit $($proc.ExitCode)" }
+          $shot = Get-Item (Join-Path $env:TEMP 'ocbro_shot.png') -ErrorAction Stop
+          if ($shot.Length -lt 8000) { throw 'Empty screenshot' }
+          Copy-Item $shot.FullName dist/preview.png
+      - uses: actions/upload-artifact@v6
         with:
           name: unsigned-ci-build
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/preview.png
           if-no-files-found: error
           retention-days: 7

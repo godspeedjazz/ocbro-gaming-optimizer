@@ -705,21 +705,24 @@ handle('restart-admin', async () => {
   // 环境变量，更新器就会误判成「解压运行模式」，从此只能手动替换（updater.js 里靠它定位目标文件）。
   const portable = process.env.PORTABLE_EXECUTABLE_FILE;
   const exe = (portable && fs.existsSync(portable)) ? portable : process.execPath;
-  const args = app.isPackaged ? [] : [path.join(__dirname)];
-  // 先把单实例锁放掉：否则提权后的新进程会以为自己「已经在运行」，弹一句就退出
+  const devRoot = app.isPackaged ? '' : __dirname;
+  if (![exe, devRoot].every(value => typeof value === 'string' && !/["\r\n\0]/.test(value))) {
+    return {ok:false,message:'启动路径无效'};
+  }
+  const env = { ...process.env, OCBRO_RESTART_FILE: exe, OCBRO_RESTART_DIR: devRoot };
+  // Pass paths as data in the child environment. No paths are parsed as PowerShell code.
+  const cmd = `$ErrorActionPreference = 'Stop'
+    $params = @{ FilePath = $env:OCBRO_RESTART_FILE; Verb = 'RunAs' }
+    if ($env:OCBRO_RESTART_DIR) { $params.ArgumentList = '"' + $env:OCBRO_RESTART_DIR + '"' }
+    Start-Process @params`;
   try { app.releaseSingleInstanceLock(); } catch {}
-  const psQuote = (s) => "'" + String(s).replace(/'/g, "''") + "'";
-  // 开发模式的路径可能含空格，必须给每个参数套一层双引号再交给 Start-Process
-  const argList = args.map((a) => '"' + String(a).replace(/"/g, '\\"') + '"').join(' ');
-  const argPart = argList ? ` -ArgumentList ${psQuote(argList)}` : '';
-  const cmd = `Start-Process -FilePath ${psQuote(exe)}${argPart} -Verb RunAs -ErrorAction Stop`;
   // 提权失败（UAC 被关掉 / 用户点了取消 / 精简系统不支持）时不要退出，
   // 否则用户看到的就是「窗口闪一下就没了」
   return new Promise((resolve) => {
     let err = '';
     let child;
     try {
-      child = spawn('powershell.exe', ['-NoProfile', '-Command', cmd], { windowsHide: true });
+      child = spawn('powershell.exe', ['-NoProfile', '-Command', cmd], { windowsHide: true, env });
     } catch (e) {
       dbg('restart-admin spawn fail: ' + e.message);
       resolve({ ok: false, message: '无法发起提权：' + e.message });

@@ -25,7 +25,7 @@ try {
     $record = Read-BackupJson $origPath
     if ($record.one -ne 0 -or $null -eq $record.two -or $null -ne $record.three -or -not $record.PSObject.Properties['three']) { throw '原值不一致' }
     if ((Read-BackupJson ($origPath+'.prev')).PSObject.Properties['three']) { throw '上一版不正确' }
-    foreach ($bad in '{','{}','null','[]') {
+    foreach ($bad in '{','{}','null','[]',' [ ] ','[{"one":1}]','true','0','"abc"','{ }','{"one":}') {
         [IO.File]::WriteAllText($origPath,$bad)
         ExpectFailure { Read-BackupJson $origPath }
     }
