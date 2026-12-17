@@ -11,7 +11,7 @@ foreach ($file in Get-ChildItem $core -Filter '*.ps1') {
 }
 function ExpectFailure([scriptblock]$Block) {
     try { & $Block } catch { return }
-    throw '预期操作应被拒绝'
+    throw "Expected rejection at line $($MyInvocation.ScriptLineNumber), input [$bad]"
 }
 $root = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $root | Out-Null

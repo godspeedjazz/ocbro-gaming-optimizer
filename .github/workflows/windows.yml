@@ -19,12 +19,22 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: npm run test:windows
+      - name: Windows PowerShell tests
+        shell: pwsh
+        run: |
+          $failed = @()
+          foreach ($test in Get-ChildItem tests/*.test.ps1) {
+            powershell.exe -NoProfile -File $test.FullName
+            if ($LASTEXITCODE -ne 0) { $failed += $test.Name }
+          }
+          if ($failed.Count) { throw "Failed tests: $failed" }
       - name: Build portable application
+        if: always() && !cancelled()
         run: npx --no-install electron-builder --win portable --x64 -c.compression=normal -c.win.signAndEditExecutable=false
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Verify website EXE and scan both copies with Defender
+        if: always() && !cancelled()
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
