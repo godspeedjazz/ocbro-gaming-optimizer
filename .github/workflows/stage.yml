@@ -1,0 +1,23 @@
+name: Stage verified 1.10.3 draft
+on:
+  push:
+    branches: [transfer-power]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50013432929
+          name: unsigned-ci-build
+      - name: Check exact Defender-tested file and upload only to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo '6fda7566fa8d92a45c681a72736c7502015d61863ffab2264a0ce743bf0399c2  OCBro-Gaming-Optimizer-v1.10.3.exe' | sha256sum -c -
+          gh release create v1.10.3 --prerelease --draft --target fc8b1b391c24b4a28cb5f4efcbc8eb49d0d9bb2b --title "OCBro v1.10.3" --notes "Draft for verification" OCBro-Gaming-Optimizer-v1.10.3.exe preview.png
