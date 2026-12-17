@@ -1,48 +1,38 @@
-# v1.10.0 检测与风险记录
+# v1.10.1 检测与风险记录
 
-2026-12-17 · Windows x64 · 公开测试版。未签名。存在未解决的依赖风险，建议先在隔离环境评估，不在日常使用的电脑上直接授权运行。未完成 Windows 真机、PUBG 实战或全流程恢复测试。
+适用于 GitHub v1.10.1 预发布包。应用未签名，涉及登录计划任务、显卡全局配置和系统电源设置。安全软件提示时请停止并核实，不要绕过系统保护。
 
-## 文件核对
+## 与旧版的区别
 
-从 [官网](https://abu520.fun/ai) 重新下载 EXE，与原包比对。ZIP 仅包含同一份 EXE。[SHA-256](security/SHA256SUMS) 可用 PowerShell Get-FileHash 或下方离线脚本复核。摘要仅验证文件一致性，不能证明运行安全。
+v1.10.0 在 Windows PowerShell 中未正确拒绝根节点为数组的备份，即使 Linux 环境中同一测试通过。v1.10.1 在解析前检查根节点，在转换后检查非空属性。回归测试覆盖空数组、单元素对象数组、空对象、不完整 JSON、布尔值、数字和字符串。测试也覆盖可读取的正常备份。它无法保证所有外部修改过的备份都有效。
 
-```text
-python security/verify.py OCBro-Gaming-Optimizer-v1.10.0.exe OCBro-1.10.0-Windows.zip
+管理员重启时，路径通过子进程环境传递，开发模式下的参数不再直接插入 PowerShell 命令文本。
+
+## 可核查记录
+
+- [Windows 构建和测试](https://github.com/godspeedjazz/ocbro-gaming-optimizer/actions/runs/49960405513) 在 GitHub 托管的 Windows Server 2022 环境运行。测试使用模拟硬件和临时备份数据。
+- [CodeQL 与依赖审计](https://github.com/godspeedjazz/ocbro-gaming-optimizer/actions/runs/49960405321) 检查 JavaScript 和构建依赖。CodeQL 未覆盖全部 PowerShell 逻辑。
+- [完整 npm audit](security/audit.json) 记录 0 项严重、0 项高危、11 项中危。中危告警涉及构建链中的 glob、minimatch 和依赖它们的包。CI 对高危及以上返回失败。风险评估包括作为开发依赖声明、实际进入成品的 Electron。
+- [文件摘要](security/SHA256SUMS) 可用 PowerShell Get-FileHash 或 python security/verify.py 加上文件路径进行离线核对。SHA-256 仅证明文件内容与清单一致。
+- [第三方工具摘要](security/vendor.sha256) 对应 [NVIDIA Profile Inspector 2.4.0.4](https://github.com/Orbmu2k/nvidiaProfileInspector/releases/tag/2.4.0.4) 官方发布包中的同一 EXE。
+
+## 发行包核对
+
+本次便携 EXE 来自提交 [335ec99](https://github.com/godspeedjazz/ocbro-gaming-optimizer/commit/335ec99b72591d156f62714697b38ab6ecd38f9d)。标签和该提交之间只更新文档及检测记录。ZIP 将同一文件原样封装，未重新编译。浏览器下载后可用以下命令核对。
+
+```powershell
+Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.1.exe -Algorithm SHA256
+Get-FileHash .\OCBro-1.10.1-Windows.zip -Algorithm SHA256
 ```
 
-## 检查结果与边界
+- UI 自检通过截图模式启动了便携程序，未执行一键优化。测试平台为 Windows Server 2022，未覆盖 Windows 10 / 11 游戏电脑、真实显卡调参、重启后的调度或游戏实战。
+- 解包核对了 JavaScript、界面、PowerShell、配置和显卡工具。对照 Electron 45.8.0 官方 x64 发行包，70 个文件逐字节相同。主程序的代码段一致，资源段包含与本包 app.asar 文件头一致的 SHA-256。不能据此断言整个安装包可逐字节重建。
+- [Microsoft Defender 日志](https://github.com/godspeedjazz/ocbro-gaming-optimizer/actions/runs/49960405513/job/153993979747) 记录了对包含便携 EXE 和解包目录的 dist 扫描，病毒库 1.467.33.0，未检出威胁。
+- [ClamAV 1.5.5 原始日志](security/clamav.log) 使用病毒库 28210（2026-12-13）在只读、禁网容器中分别扫描便携 EXE 与展开的 107 个文件，两轮均未检出。扫描包含重复内容。ZIP 内 EXE 与扫描对象逐字节一致。
+- 尚无 VirusTotal 多引擎报告或代码签名。即使扫描无检出，仍可能存在未知威胁、兼容性和误操作风险。
 
-| 检查 | 记录 |
-|---|---|
-| [ClamAV 原始日志](security/clamav.log) | 1.5.5，病毒库 28210（2026-12-13）。109 个扫描对象，0 个检出。包含重复内容，单引擎检测会漏报。 |
-| [npm audit 原始结果](security/audit.json) | 18 项依赖告警，严重 1、高危 9、中危 8。包含传递依赖与构建链，不能直接等同于 18 个可触发的软件问题。 |
-| 运行时 | Electron 30.5.1 存在高危告警，运行时包含在发布包内。仅执行 npm audit --omit=dev 会漏掉这一风险。 |
-| 构建工具 | tar 有严重告警，electron-builder 有高危告警。构建时仅使用可信输入，隔离构建环境。升级和兼容性测试尚未完成。 |
-| 源码对照 | 解包后复核了主进程、预加载、更新器、PUBG 配置模块、界面、PowerShell 和显卡配置文件。71 个运行时文件与 Electron 官方发行包对应文件一致。此对照未证明整个外层安装包可逐字节重建。 |
-| 第三方程序 | 内置 NVIDIA Profile Inspector 与原作者 2.4.0.4 发布包中的 EXE 一致，见 [摘要](security/vendor.sha256)。elevate.exe 与本次 NSIS 3.0.4.1 工具目录中的文件一致。 |
-| 逻辑测试 | Linux 下 19 项 Node 测试通过，PowerShell 备份、拓扑、输入及 USB 模拟测试通过。未在真实 Windows 上更改设置。 |
-| 其他检测 | VirusTotal 未取得报告。GitHub Actions 中的 CodeQL、Windows 构建与 Defender 状态以对应提交的运行日志为准。工作流配置本身不能算通过。 |
+## 运行权限与反馈
 
-扫描使用禁网容器，挂载目录只读。镜像为 clamav/clamav@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd。扫描命令如下。
+CPU 功能可注册最高权限登录任务。程序使用 PowerShell 运行本地脚本，部分操作可能改变全局驱动、电源和用户输入设置。更新清单及哈希依赖发布站点，未采用独立数字签名。请先阅读[恢复说明](README.md)和[隐私说明](docs/PRIVACY.md)。
 
-```text
-clamscan -r --max-filesize=512M --max-scansize=1500M --max-scantime=300000 /target
-```
-
-日志中的 website.exe 是官网便携包，Windows.zip 是相同版本压缩包，expanded 是程序解包目录，asar 是单独展开的应用代码。使用其他病毒库或扫描配置时结果可能不同。
-
-## 运行前需要了解
-
-- 部分操作请求管理员权限。应用启动 PowerShell 子进程时可使用进程级执行策略 Bypass。CPU 功能可注册最高权限的登录任务，执行本地守护脚本。请确认系统允许这些更改。不要禁用 Defender 或其他防护来运行程序。
-- 代码启用 Electron 沙箱、上下文隔离并禁用页面 Node 集成。更新机制校验来源、大小和 SHA-256，发布清单未做独立数字签名，仍需信任分发站点。
-- 部分设置修改会影响其他应用，删除 EXE 不等于恢复设置。详见 [恢复范围](README.md) 和 [数据使用](docs/PRIVACY.md)。
-
-## 报告问题
-
-如果发现可能危及用户的行为，请停止运行，保留文件摘要、系统版本和已脱敏的日志，通过[站点联系页](https://abu520.fun/contact)私下联系维护者。不要在公开 Issue 中上传个人信息、密钥或原始备份。
-
-## Windows 环境复核
-
-[Windows Server 2022 测试](https://github.com/godspeedjazz/ocbro-gaming-optimizer/actions/runs/49959306819) 发现，Windows PowerShell 读取内容为 `[]` 的备份时没有按预期报错。该项测试失败。输入、USB 和 Intel 拓扑模拟通过。请保留独立备份，不能依赖本版处理损坏的备份。Linux 模拟结果不能代替 Windows 测试。
-
-CodeQL 对 main.js 中重启时的开发模式参数转义发出一项高危告警。打包版该参数列表为空，尚未确认其对发行版的实际影响。此记录没有将告警标记为已修复。
+如发现异常，请暂停运行，保留文件摘要及脱敏日志。安全问题请通过[站点联系页](https://abu520.fun/contact)私下联系，勿公开原始备份。旧版记录存放于 [1.10.0 归档](security/archive-1.10.0)，不适用于本次发行。

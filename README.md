@@ -1,12 +1,12 @@
 # 超频兄弟 · PUBG 一键优化
 
-Windows 10 / 11 x64 · v1.10.0 公开测试版 · MIT
+Windows 10 / 11 x64 · v1.10.1 公开测试版 · MIT
 
 为 PUBG 玩家提供 CPU 绑核、显卡配置、输入设置和电源策略调整。每台电脑的结果可能不同。程序会改变系统设置，部分操作需要管理员权限。
 
 **使用前请阅读 [检测与风险记录](SECURITY.md)**。本版尚未签名，存在未解决的依赖风险，未完成 Windows 真机验证。遇到系统拦截请暂停操作，保留安全防护。
 
-[官网与下载校验](https://abu520.fun/ai) · [SHA-256 清单](security/SHA256SUMS) · [隐私说明](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
+[GitHub 预发布下载](https://github.com/godspeedjazz/ocbro-gaming-optimizer/releases/tag/v1.10.1) · [SHA-256 清单](security/SHA256SUMS) · [隐私说明](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
 
 ![使用模拟硬件的界面示例](docs/interface.png)
 
@@ -38,17 +38,17 @@ Windows 10 / 11 x64 · v1.10.0 公开测试版 · MIT
 
 操作前请备份重要设置。保留 C:\ProgramData\OCBro 以及当前用户本地应用数据中的 OCBro 目录。逐项检查执行日志，部分失败时其他项目可能已生效。删除便携 EXE 不会撤销系统设置。备份缺失或损坏时，无法保证还原。
 
-## 核对官网便携包
+## 核对 GitHub 便携包
 
 在下载目录执行以下 PowerShell 命令，将结果与 [发布清单](security/SHA256SUMS) 对照。ZIP 内为同一份便携 EXE。校验不一致请勿运行。
 
 ```powershell
-Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.0.exe -Algorithm SHA256
+Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.1.exe -Algorithm SHA256
 ```
 
 ## 从源码构建
 
-在隔离的 Windows 测试环境准备 Node.js 22 和 npm。先检查锁文件和依赖审计结果。运行下列命令时需要联网下载构建组件。
+在隔离的 Windows 测试环境准备 Node.js 24 和 npm。先检查锁文件和依赖审计结果。运行下列命令时需要联网下载构建组件。
 
 ```powershell
 npm ci --ignore-scripts
@@ -57,7 +57,7 @@ npm run test:windows
 node node_modules/electron-builder/cli.js --win portable --x64 --publish never "-c.compression=normal" "-c.win.signAndEditExecutable=false"
 ```
 
-输出目录为 dist。现有官网 EXE 是 Linux 环境交叉打包的历史产物。Windows CI 生成的是独立构建，两者可能因时间戳、封装和构建环境而具有不同哈希。CI 不自动替换官网文件，也不会向现有用户推送更新。
+输出目录为 dist。v1.10.1 的 EXE 取自 GitHub Actions 的 Windows 构建。ZIP 只包含相同的便携 EXE。重新构建的文件可能因时间戳等差异产生不同摘要。CI 不会自动更换官网文件或推送更新。官网上的 v1.10.0 是旧版，请勿将两个版本的校验值混用。
 
 ## 反馈
 
