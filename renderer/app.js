@@ -236,6 +236,7 @@ $('#btnClose').onclick = () => window.api.winClose();
 
 /* ---------------- 主题（3 套配色，默认赛博紫青） ---------------- */
 const THEMES = {
+  gold: '战场黑金',
   cyber: '赛博紫青',
   lava: '熔岩橙金',
   white: '极白钛银'
@@ -243,9 +244,9 @@ const THEMES = {
 const THEME_KEY = 'ocbro-theme';
 
 function applyTheme(t, save = true) {
-  if (!THEMES[t]) t = 'cyber';
+  if (!Object.hasOwn(THEMES,t)) t = 'gold';
   document.documentElement.setAttribute('data-theme', t);
-  document.querySelectorAll('.tp').forEach((b) => b.classList.toggle('on', b.dataset.theme === t));
+  document.querySelectorAll('.tp').forEach((b) => { b.classList.toggle('on', b.dataset.theme === t); b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
   if (save) {
     try { localStorage.setItem(THEME_KEY, t); } catch (e) { }
   }
@@ -257,7 +258,7 @@ function initTheme() {
   try {
     t = new URLSearchParams(location.search).get('theme') || localStorage.getItem(THEME_KEY) || '';
   } catch (e) { }
-  applyTheme(t || 'cyber', false);
+  applyTheme(t || 'gold', false);
 }
 
 initTheme();
@@ -902,13 +903,13 @@ const NOTICES = [
     ],
     bullets: [
       '打开软件点顶部「<b>一键智能优化</b>」，会按当前 CPU 重新匹配绑核、电源计划和系统优化项',
-      '本版新增「<b>关闭快速启动</b>」：开机不再恢复上次关机的内核快照，改完设置立刻生效',
+      '「<b>关闭快速启动</b>」为单独可选项，一键优化不会自动关闭此功能',
       '优化完<b>重启一次</b>再进游戏，用同一个场景对比平均帧和 1% low'
     ],
     tip: '一键恢复仅覆盖<b>已备份</b>的受支持设置。',
     paragraphsEnd: [],
     okText: '知道了',
-    footnote: '本条提醒显示至 2027 年 1 月 6 日，到期自动停止弹窗。'
+    footnote: '本条提醒显示至 2027 年 1 月 6 日，到期自动隐藏入口。'
   }
 ];
 
@@ -976,8 +977,14 @@ function initNotice() {
   const now = Date.now();
   const n = NOTICES.find((x) => x && x.id && noticeLive(x, now));
   if (!n) return;   // 全部过期：界面上零残留
-  fillNotice(n);
-  noticeModal.classList.add('on');
+  const entry = $('#noticeEntry');
+  if (!entry) return;
+  entry.hidden = false;
+  entry.onclick = () => {
+    if (!noticeLive(n, Date.now())) { entry.hidden = true; return; }
+    fillNotice(n);
+    noticeModal.classList.add('on');
+  };
 }
 
 if (noticeModal) {

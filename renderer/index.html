@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="cyber">
+<html lang="zh-CN" data-theme="gold">
 
 <head>
   <meta charset="UTF-8">
@@ -8,6 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gold.css">
 </head>
 
 <body>
@@ -22,13 +23,14 @@
     </div>
     <div class="tb-slogan" aria-hidden="true">
       <span class="tbs-line"></span>
-      <span class="tbs-txt">告别繁琐设置，从此不求人！</span>
+      <span class="tbs-txt">OCBRO &nbsp; / &nbsp; GAMING OPTIMIZER</span>
       <span class="tbs-line"></span>
     </div>
     <div class="winbtns">
       <div class="theme-pick" id="themePick" title="换一套界面配色">
         <span>配色</span>
-        <button class="tp" data-theme="cyber" title="赛博紫青（默认）"></button>
+        <button class="tp" data-theme="gold" title="战场黑金（默认）"></button>
+        <button class="tp" data-theme="cyber" title="赛博紫青"></button>
         <button class="tp" data-theme="lava" title="熔岩橙金"></button>
         <button class="tp" data-theme="white" title="极白钛银"></button>
       </div>
@@ -55,12 +57,13 @@
       </div>
     </div>
     <div class="hero-actions">
+      <div class="gold-name"><span>PUBG</span> 一键优化</div>
       <div class="ha-row">
-        <button class="btn primary" id="btnAutoOptimize">⚡ 一键智能优化</button>
+        <button class="btn primary" id="btnAutoOptimize">一键智能优化</button>
         <button class="btn ghost" id="btnRestoreAll">一键恢复</button>
         <div class="admin-badge" id="adminBadge">检测权限中</div>
       </div>
-      <p class="ha-note">四步一起做完：① CPU 绑核 · ② N 卡控制面板 · ③ 键鼠与游戏模式 · ④ 电源计划</p>
+      <p class="ha-note">CPU 绑核　/　显卡调校　/　键鼠与游戏模式　/　电源策略</p>
     </div>
   </div>
 
@@ -72,6 +75,7 @@
     <button class="step" data-go="sec-dlss"><i>3</i>画质 DLSS</button>
     <button class="step" data-go="sec-gear"><i>4</i>外设 · 启动项</button>
     <button class="step" data-go="sec-oc"><i>5</i>超频 · 扫码</button>
+    <button id="noticeEntry" hidden>卡顿排查 ↗</button>
   </nav>
 
   <main id="main">
