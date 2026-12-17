@@ -7,7 +7,6 @@ contextBridge.exposeInMainWorld('api', {
   detect: () => ipcRenderer.invoke('detect'),
   autoOptimize: () => ipcRenderer.invoke('auto-optimize'),
   donateOpen: () => ipcRenderer.invoke('donate-open'),
-  cpuInstall: mode => ipcRenderer.invoke('cpu-install', { mode }),
   cpuUninstall: () => ipcRenderer.invoke('cpu-uninstall'),
   nvidia: (action) => ipcRenderer.invoke('nvidia', { action }),
   systemOpt: (items) => ipcRenderer.invoke('system-opt', { items }),

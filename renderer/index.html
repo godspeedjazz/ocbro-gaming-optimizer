@@ -63,7 +63,7 @@
         <button class="btn ghost" id="btnRestoreAll">一键恢复</button>
         <div class="admin-badge" id="adminBadge">检测权限中</div>
       </div>
-      <p class="ha-note">CPU 绑核　/　显卡调校　/　键鼠与游戏模式　/　电源策略</p>
+      <p class="ha-note">显卡调校　/　键鼠与游戏模式　/　电源策略</p>
     </div>
   </div>
 
@@ -90,16 +90,16 @@
           </div>
           <button class="btn small ghost" id="refreshStatus">刷新状态</button>
         </header>
-        <div id="intelPanel" hidden>
-          <div class="intel-heading"><b id="intelTitle">Intel · PUBG 绑核</b><span id="intelBadge"></span></div>
-          <p id="intelCompare"></p>
-          <div class="intel-options">
-            <select id="intelMode" aria-label="仅更新绑核的测试方案"></select>
-            <button class="btn small" id="bindOnly">仅更新绑核</button>
-            <button class="btn small ghost" id="releaseDefault">选本版默认</button>
-          </div>
-          <p id="intelPreview" aria-live="polite"></p>
-        </div>
+        <div id="legacyPanel" hidden>旧版登录任务可能仍会绑核，请退出游戏后清理并重启电脑。 <button class="btn small" id="btnCpuRestore">清理旧版任务</button></div>
+        <details class="manual-cpu">
+          <summary>CPU 仅调整电源策略　·　如何手动尝试绑核？</summary>
+          <p>建议先用 Windows 默认调度。不同 CPU、BIOS 和游戏版本的表现会有差异，限制核心也可能降低帧率。</p>
+          <ol>
+            <li>进入 PUBG 大厅，按 Ctrl + Shift + Esc 打开任务管理器。在「详细信息」中右键 TslGame.exe，选择「设置相关性」，先截图记录原来的勾选。</li>
+            <li>勾选代表允许使用。以 i5-14600K 为例，只有确认 0–11 是成对的大核线程时，才可试仅勾选 1、3、5、7、9、11。仅勾选 1–11 是另一种试法。不要照搬编号，无法确认或提示拒绝访问就跳过。</li>
+            <li>每次只改一项，用同一段回放比较平均帧和 1% Low。若更卡或没改善，按截图恢复原勾选。设置通常只对本次进程有效。</li>
+          </ol>
+        </details>
         <div class="profile-grid" id="profileGrid"></div>
         <div class="usb-line">
           <div><b>USB 插电策略</b><span id="usbState">正在读取…</span></div>
@@ -130,7 +130,7 @@
           <span class="idx">2</span>
           <div class="h-txt">
             <h2>单独微调 · 进阶</h2>
-            <p>上面「一键优化」已经把这四块都做过了。这里只在换硬件、想自己挑项目、或者要重做某一项时才用</p>
+            <p>上面「一键优化」已经把这三块都做过了。这里只在换硬件、想自己挑项目、或者要重做某一项时才用</p>
           </div>
           <span class="h-badge" id="advBadge">点开</span>
         </header>
@@ -139,19 +139,7 @@
 
           <div class="adv-block">
             <div class="ab-h">
-              <b>① CPU 核心绑定</b>
-              <span id="installState">尚未安装</span>
-            </div>
-            <div class="cpu-grid" id="cpuGrid"></div>
-            <div class="cpu-foot">
-              <span class="foot-hint" id="cpuFootHint">换处理器、或者想撤掉，都点右边这个</span>
-              <button class="btn ghost small" id="btnCpuRestore">恢复默认调度</button>
-            </div>
-          </div>
-
-          <div class="adv-block">
-            <div class="ab-h">
-              <b>② N 卡设置</b>
+              <b>① N 卡设置</b>
               <span>只对 NVIDIA 有效 · 加载 ocbro1.nip 全局配置 · 写入前自动备份 · 三个按钮里一键优化只做了第一个</span>
             </div>
             <div class="row">
@@ -163,7 +151,7 @@
 
           <div class="adv-block">
             <div class="ab-h">
-              <b>③ 系统优化</b>
+              <b>② 系统优化</b>
               <span>默认包含键鼠、USB 插电策略、游戏模式与后台录制。勾选仅影响「优化所选」，可在上方逐项恢复。</span>
             </div>
             <div class="checks" id="sysChecks"></div>
@@ -175,7 +163,7 @@
 
           <div class="adv-block">
             <div class="ab-h">
-              <b>④ 电源计划</b>
+              <b>③ 电源计划</b>
               <span>先切方案，再写三项策略 · 写完逐项回读 · 只改这三项，最小/最大状态交给方案自带</span>
             </div>
             <div class="pp-box" id="powerPlanInfo"></div>
@@ -359,10 +347,10 @@
       <div class="card tips">
         <h4>使用说明</h4>
         <ul>
-          <li>普通玩家只需点击顶部「一键智能优化」，它会按 ①绑核 → ②N 卡 → ③系统优化 → ④电源计划 的顺序做完</li>
-          <li>④ 电源计划：Intel 切「卓越性能」，AMD 双 CCD 切「平衡」；只写三项异类调度策略，写完逐项回读确认</li>
-          <li>② N 卡设置写入的是驱动全局配置文件（ocbro1.nip）。部分隐藏项在 NVIDIA 控制面板里不显示属正常；若装了新版 NVIDIA App 且发现设置被改回去，关掉 App 后重新点一次，再重开游戏</li>
-          <li>核心调度通过 Windows 计划任务在登录后运行</li>
+          <li>普通玩家只需点击顶部「一键智能优化」，它会按 ①N 卡 → ②系统优化 → ③电源计划 的顺序做完</li>
+          <li>③ 电源计划：Intel 切「卓越性能」，AMD 双 CCD 切「平衡」；只写三项异类调度策略，写完逐项回读确认</li>
+          <li>① N 卡设置写入的是驱动全局配置文件（ocbro1.nip）。部分隐藏项在 NVIDIA 控制面板里不显示属正常；若装了新版 NVIDIA App 且发现设置被改回去，关掉 App 后重新点一次，再重开游戏</li>
+          <li>本版不绑定游戏核心，也不会安装登录守护</li>
           <li>所有改动均应先备份，恢复功能可撤销受支持的改动</li>
           <li>绿色便携运行：不注入游戏、不修改游戏文件、不读取账号密码</li>
           <li>首次优化会写入系统设置并创建调度任务；可用一键恢复撤销受支持项目</li>

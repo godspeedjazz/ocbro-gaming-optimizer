@@ -52,15 +52,14 @@ html[data-theme=gold]{
  & .step i,& .steps-label{display:none}
  & .step.on{color:var(--accent);background:#ffbf2114;border-color:#ffbf213d}
  & .step:hover{color:var(--accent)}
- & .card,& .profile-tile,& #intelPanel,& .modal-box,& .logbar,& .tile,& .cpu-item,& .qr-box{border-radius:7px}
- & .btn,& #intelMode{border-radius:4px}
+ & .card,& .profile-tile,& .modal-box,& .logbar,& .tile,& .qr-box{border-radius:7px}
+ & .btn{border-radius:4px}
  & .btn.primary{box-shadow:none;background:var(--accent);border-color:var(--accent);color:#100f0b}
  & .btn.primary:hover{background:#ffda68}
  & .btn:not(:disabled):not(.primary):hover{border-color:var(--accent);color:var(--accent)}
  & #btnAutoOptimize{height:39px;font-size:15px;padding:0 23px}
  & #btnRestoreAll{height:39px;background:#0e1115ab;color:white;border-color:#ffffff70}
  & .idx{border:0;background:none;box-shadow:none;color:var(--accent);font:20px/1 OCDisplay;transform:skew(-7deg);width:auto}
- & #intelPanel{background:#111418;border-color:#413c2e;border-left:3px solid var(--accent)}
  & .profile-tile{background:#1c2026}
  & .profile-tile button[data-action=apply]{color:var(--accent);border-color:#ffbf214d;background:#ffbc2209}
  & .profile-tile button[data-action=apply]:hover{background:#ffbc221b}
@@ -87,7 +86,6 @@ html[data-theme=gold] .hero:before{background-position:center,0 0}
 @media(min-width:1350px){html[data-theme=gold] .hero:before{background-size:100% 100%,79% auto;background-position:center,0 0}}
 @media(min-height:700px) and (max-height:800px){
  html[data-theme=gold] .profile-tile{padding:8px 11px}
- html[data-theme=gold] #intelPanel{padding:8px 12px}
  html[data-theme=gold] .steps{padding-block:4px}
  html[data-theme=gold] .step{padding-block:5px}
 }

@@ -44,12 +44,3 @@ try {
     ExpectFailure { Backup-Drs }
     'PowerShell backup tests: PASS'
 } finally { Remove-Item -LiteralPath $root -Recurse -Force }
-
-. (Join-Path $core 'cpu_topology.ps1')
-Initialize-CpuTopoType
-$topo = @{ ok=$true; maxEff=1; cores=@(@{efficiencyClass=1;lps=@(0,1)},@{efficiencyClass=0;lps=@(2)}) }
-if (-not (Test-MaskOnPCores 3 $topo).ok) { throw '合法掩码被拒绝' }
-foreach ($mask in 0,5,9) {
-    if ((Test-MaskOnPCores $mask $topo).ok) { throw "非法掩码通过：$mask" }
-}
-'CPU mask tests: PASS'

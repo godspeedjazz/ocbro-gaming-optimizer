@@ -1,4 +1,4 @@
-"""Verify downloaded OCBro v1.10.2 files with Python 3.9+ (no network)."""
+"""Verify downloaded OCBro v1.10.3 files with Python 3.9+ (no network)."""
 from pathlib import Path
 import hashlib, sys, zipfile
 def sha256(stream):

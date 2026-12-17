@@ -54,7 +54,6 @@ assert.match(main, /auto-optimize/);
 assert.match(main, /restore-all/);
 assert.match(app, /btnAutoOptimize/);
 assert.match(app, /btnRestoreAll/);
-assert.match(detect, /affinitySupported = \$false/); // 未知 CCD 映射不强行绑核
 
 // ---------- 输入延迟（v1.6.0 新增） ----------
 const opt = read('core/system_opt.ps1');
@@ -164,52 +163,14 @@ for (const cls of ['.sens', '.sens-qr', '.sens-txt', '.sens-name', '.sens-tag'])
   assert.ok(css.includes(cls), `样式缺少 ${cls}`);
 }
 
-// ---------- Intel 奇数绑核方案（v1.7.0 改版） ----------
-const detectSrc = read('core/detect.ps1');
-const topoSrc = read('core/cpu_topology.ps1');
-const installSrc = read('core/cpu_install.ps1');
-
-// 旧方案必须彻底移除：4095 / 65535 只允许出现在 AMD 分支
-assert.ok(!detectSrc.includes("'intel_6p'"), 'detect.ps1 仍残留旧预设 intel_6p');
-assert.ok(!detectSrc.includes("'intel_8p'"), 'detect.ps1 仍残留旧预设 intel_8p');
-assert.ok(!app.includes("key: 'intel_6p'"), 'app.js 仍残留旧预设 intel_6p');
-assert.ok(!app.includes("key: 'intel_8p'"), 'app.js 仍残留旧预设 intel_8p');
-assert.ok(!detectSrc.includes('P 核 12 线程'), 'detect.ps1 仍残留「P 核 12 线程」旧文案');
-assert.ok(!detectSrc.includes('P 核 16 线程'), 'detect.ps1 仍残留「P 核 16 线程」旧文案');
-
-// 新预设必须存在，且掩码与编号一致
-assert.ok(app.includes("key: 'intel_6p_odd'"), '缺少 intel_6p_odd 预设');
-assert.ok(app.includes("key: 'intel_8p_odd'"), '缺少 intel_8p_odd 预设');
-assert.ok(app.includes("key: 'intel_12_8p_odd'"), '缺少 12 代 intel_12_8p_odd 预设');
-const policyRelease = JSON.parse(read('core/intel-release.json'));
-assert.equal(policyRelease.version,JSON.parse(read('package.json')).version);
-assert.ok(app.includes('intelChoices'));
-assert.ok(app.includes('window.api.cpuInstall(mode)'));
-assert.ok(main.includes('installDetectedCpu(d,d.intelMode || d.preset)'));
-assert.ok(read('core/intel_affinity.ps1').includes('$lp = $i * 2 + 1'));
-assert.ok(app.includes('127 / 129'), '界面缺少 12 代卡片标签');
-
-// 12 代必须走与 13/14 代 i7/i9 相同的 8 大核奇数方案：detect 与界面 key 一致
-assert.match(detectSrc, /i\[79\]-12\(700\|900\)/, 'detect.ps1 未识别 12 代 i7-12700 / i9-12900');
-assert.match(detectSrc, /'intel_12_8p_odd'[\s\S]{0,120}\$oddCount = 8/, '12 代预设应设 oddCount=8');
-
-// 掩码必须由代码算出，不能手写常量（改 P 核数时不会漏改）
-assert.ok(!/^\s*\$mask = 2730\s*$/m.test(detectSrc), '掩码不应手写为常量 2730');
-assert.ok(!/^\s*\$mask = 43690\s*$/m.test(detectSrc), '掩码不应手写为常量 43690');
-
-// 拓扑验证是安全底线，缺一不可
-assert.ok(topoSrc.includes('GetLogicalProcessorInformationEx'), '拓扑探测必须用 Win32 API 读真实拓扑');
-assert.ok(topoSrc.includes('EfficiencyClass'), '必须读 EfficiencyClass 才能区分 P/E 核');
-assert.ok(topoSrc.includes('function Test-MaskOnPCores'), '缺少 P 核落点检查函数');
-assert.ok(detectSrc.includes('Test-MaskOnPCores'), 'detect.ps1 未调用拓扑验证');
-assert.ok(detectSrc.includes('$affinitySupported = $false'), '验证不过时必须取消绑核');
-assert.ok(installSrc.includes('Test-MaskOnPCores'), 'cpu_install.ps1 未做装机前拓扑复核');
-assert.ok(installSrc.includes('已拒绝安装'), '装机复核失败时必须拒绝安装');
-
-// 界面必须把验证结果显示出来
-assert.ok(app.includes('maskVerifyNote'), 'app.js 未展示拓扑验证结果');
-assert.ok(app.includes('maskVerified'), 'app.js 未判断拓扑验证状态');
-assert.ok(app.includes('已阻止安装'), '手动安装未做拓扑拦截');
+for(const name of ['core_guard.ps1','cpu_install.ps1','cpu_topology.ps1','intel_affinity.ps1','intel-release.json']) {
+  assert.ok(!fs.existsSync(path.join(__dirname,'../core',name)));
+}
+for(const source of [main,app,html,read('preload.js'),...fs.readdirSync(path.join(__dirname,'../core')).filter(n=>n.endsWith('.ps1')).map(n=>read('core/'+n))]) {
+  assert.doesNotMatch(source,/ProcessorAffinity|SetProcessAffinityMask|\bRegister-ScheduledTask|cpu-install|intelMode|suggestMask|bindOnly/i);
+}
+assert.match(html,/设置相关性/);
+assert.match(read('core/cpu_uninstall.ps1'),/Actions\[0\].Arguments -ne \$expected/);
 
 // ---------- 公告弹窗（v1.7.1 新增，弹一个月） ----------
 assert.ok(html.includes('id="noticeModal"'), '界面缺少公告弹窗');
@@ -237,7 +198,6 @@ for (const cls of ['.notice-box', '.nt-body', '.nt-list', '.nt-tip', '.nt-foot',
 // 更新弹窗不能抢在公告前面
 assert.match(app, /noticeModal[\s\S]{0,160}classList\.contains\('on'\)\) return;/, '更新弹窗不得覆盖公告');
 
-assert.doesNotMatch(installSrc, /Stop-Process|PowerThrottlingOff|Win32PrioritySeparation/);
 assert.doesNotMatch(read('core/cpu_uninstall.ps1'), /Stop-Process/);
 assert.doesNotMatch(opt, /Disable-ComputerRestore|Set-MpPreference|Disable-ScheduledTask|netsh advfirewall/i);
 assert.ok(main.includes('event.senderFrame !== win.webContents.mainFrame'));

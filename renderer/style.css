@@ -919,118 +919,6 @@ main::-webkit-scrollbar-track,
   min-height: 42px;
 }
 
-/* ---------------- CPU 卡片 ---------------- */
-.cpu-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.cpu-item {
-  position: relative;
-  background: linear-gradient(145deg, var(--tile-1), var(--tile-2));
-  border: 1px solid var(--tile-line);
-  border-radius: 11px;
-  padding: 12px 13px;
-  cursor: pointer;
-  transition: all .16s ease;
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 var(--inset-hi);
-}
-
-.cpu-item:hover {
-  border-color: var(--tile-line-hi);
-  transform: translateY(-1px);
-}
-
-.cpu-item.active,
-.cpu-item.mine {
-  border-color: rgba(var(--accent-rgb), .55);
-  background: linear-gradient(145deg, rgba(var(--accent-rgb), .12), var(--tile-2));
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .06), 0 6px 18px rgba(0, 0, 0, .12);
-}
-
-.cpu-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 7px;
-}
-
-.cpu-tag {
-  font-size: 10px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--neutral-bg);
-  color: var(--neutral-txt);
-  border: 1px solid var(--neutral-line);
-  white-space: nowrap;
-}
-
-.mine-tag {
-  font-size: 10px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: rgba(var(--accent-rgb), .12);
-  color: var(--accent);
-  border: 1px solid rgba(var(--accent-rgb), .28);
-  white-space: nowrap;
-}
-
-.cpu-name {
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.35;
-  margin-bottom: 3px;
-  color: var(--txt);
-}
-
-.cpu-sub {
-  font-size: 11px;
-  color: var(--txt-2);
-  margin-bottom: 9px;
-  line-height: 1.45;
-}
-
-.cpu-bind {
-  font-size: 11px;
-  color: var(--txt-2);
-  padding-top: 8px;
-  border-top: 1px dashed var(--line-2);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.cpu-bind b {
-  color: var(--accent);
-  font-weight: 650;
-}
-
-.cpu-go {
-  font-size: 11px;
-  color: var(--accent);
-  opacity: 0;
-  transition: opacity .15s;
-  white-space: nowrap;
-}
-
-.cpu-item:hover .cpu-go {
-  opacity: 1;
-}
-
-.cpu-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--line);
-}
-
 .foot-hint {
   font-size: 11px;
   color: var(--txt-3);
@@ -2262,7 +2150,6 @@ main::-webkit-scrollbar-track,
 
 /* ---------------- 焦点 / 响应式 ---------------- */
 button:focus-visible,
-.cpu-item:focus-visible,
 .check:focus-within {
   outline: 2px solid rgba(var(--accent-rgb), .70);
   outline-offset: 2px;
@@ -2596,12 +2483,9 @@ button:focus-visible,
 #sec-input .btn:disabled {opacity:.46;cursor:not-allowed}
 .usb-line {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;padding:10px 0 0}
 #usbState {margin-left:9px;color:var(--accent);font-size:11px}
-#intelPanel {padding:11px 12px;border:1px solid rgba(var(--accent-rgb),.32);background:rgba(var(--accent-rgb),.045);border-radius:11px;margin-bottom:10px}
-.intel-heading,.intel-options {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.intel-heading {justify-content:space-between;font-size:13px}
-#intelBadge,#intelPreview {color:var(--accent);font-size:11.5px}
-#intelBadge.changed {color:var(--warn)}
-#intelCompare {font-size:12px;line-height:1.6;color:var(--txt-2);margin:5px 0 8px}
-#intelPreview {margin-top:6px;line-height:1.5}
-#intelMode {flex:1;min-width:175px;font:inherit;font-size:12px;color:var(--txt);background:var(--tile-1);border:1px solid var(--tile-line-hi);border-radius:7px;padding:6px}
-.cpu-item.unavailable {opacity:.6;cursor:default}
+
+.manual-cpu,#legacyPanel{margin:10px 0;padding:10px 14px;background:rgba(128,128,128,.08);border-left:3px solid var(--accent);line-height:1.75;font-size:13px}
+.manual-cpu summary{cursor:pointer;color:var(--accent);font-weight:600}
+.manual-cpu ol{padding-left:21px}
+.manual-cpu p,.manual-cpu li{margin-top:6px}
+#legacyPanel{color:var(--accent)}

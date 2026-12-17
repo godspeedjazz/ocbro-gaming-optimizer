@@ -2,45 +2,6 @@
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const PRESETS = [
-  {
-    key: 'intel_6p_odd',
-    name: 'Intel i5-13600 / 14600',
-    sub: '6 大核 + 8 小核（13/14 代 i5）',
-    tag: '136 / 146'
-  },
-  {
-    key: 'intel_12_8p_odd',
-    name: 'Intel i7 / i9-12700 12900（12 代）',
-    sub: '8 大核 + 4/8 小核（12 代 i7/i9，含 KF/KS）',
-    tag: '127 / 129'
-  },
-  {
-    key: 'intel_8p_odd',
-    name: 'Intel i7 / i9-13700 14700 13900 14900',
-    sub: '8 大核 + 16 小核（13/14 代 i7/i9）',
-    tag: '137 / 147 / 139 / 149'
-  },
-  {
-    key: 'amd_full',
-    mask: 0,
-    name: 'AMD 单 CCD（全核心）',
-    sub: '7800X3D / 9700X / 9600X / 7600 等',
-    bind: '全部核心',
-    bindRange: '全核',
-    tag: 'AMD 单 CCD'
-  },
-  {
-    key: 'amd_dualccd',
-    mask: 65535,
-    name: 'AMD 双 CCD（9950X3D / 7950X3D）',
-    sub: '带 3D 缓存的 CCD0 才是游戏核',
-    bind: 'CCD0 16 线程',
-    bindRange: '0 - 15',
-    tag: 'AMD 双 CCD'
-  }
-];
-
 const SYS_ITEMS = [
   { id: 'telemetry', label: '关闭遥测', note: '减少后台上报占用' },
   { id: 'hibernate', label: '关闭休眠', note: '释放等于内存大小的磁盘' },
@@ -55,7 +16,7 @@ const SYS_ITEMS = [
   { id: 'nagle', label: '关闭 Nagle', note: '影响所有网卡的 TCP 设置，不保证降低游戏延迟' }
 ];
 
-/* 第 4 步 · 电源计划：参数固定写在 core/cpu-policy-map.json 与 core/power_plan.ps1 */
+/* 第 3 步 · 电源计划：参数固定写在 core/cpu-policy-map.json 与 core/power_plan.ps1 */
 function powerPlanInfo() {
   const vendor = DET && DET.vendor === 'AMD' ? 'AMD' : (DET && DET.vendor === 'Intel' ? 'Intel' : '');
   const dual = vendor === 'AMD' && DET && DET.ccdType === 'dual';
@@ -396,7 +357,7 @@ async function boot() {
   log('正在读取本机信息…', 'info');
   const d = await window.api.detect();
   DET = d;
-  showIntel(d);
+
   void loadDashboard();
   if (!d || !d.cpuName) {
     log('硬件检测失败，请尝试以管理员身份运行', 'err');
@@ -425,142 +386,25 @@ async function boot() {
     badge.onclick = askAdmin;
   }
 
-  log(`识别到 ${d.cpuName}，建议绑定：${d.suggestBindDesc}`, 'ok');
-  // 拓扑验证结果要让人看见：奇数编号方案依赖「超线程开着」，验不过就不绑核
-  if (d.maskVerifyNote) {
-    if (d.maskVerified) log('绑核拓扑校验：' + d.maskVerifyNote, 'ok');
-    else log('绑核拓扑校验未通过，已改为不绑核：' + d.maskVerifyNote, 'warn');
-  }
+  log('识别到 ' + d.cpuName + '，CPU 仅调整电源策略', 'ok');
   gpuGen = detectGen(d.gpus) || '40';
-  renderCpu();
   renderSys();
   renderQChips();
   tagMyGpu();
   renderGpuGuide();
-  updateInstallState();
+  $('#legacyPanel').hidden = !d.legacyGuard;
   window.api.version().then((v) => { $('#ver').textContent = 'v' + v; });
 }
 
-/* ---------------- CPU 卡片 ---------------- */
-function showIntel(d) {
-  const panel=$('#intelPanel'), select=$('#intelMode');
-  panel.hidden=d?.vendor!=='Intel' || (!d.intelChoices && !d.maskVerifyNote);
-  if (panel.hidden) return;
-  const choices=d.intelChoices || [];
-  const current=choices.find(c=>c.id===d.intelMode);
-  const installed=d.installed ? (d.installedNumbers?.join(' ') || '掩码 '+d.installMask) : '未安装';
-  const different=d.installed && d.installMask!==d.suggestMask;
-  $('#intelTitle').textContent=current ? 'Intel  ·  '+d.intelLabel+'  v'+d.intelRelease : 'Intel · 绑核不可用';
-  $('#intelBadge').textContent=!current?'未通过校验':different?'与本版不同':!d.installed?'待应用':d.guardRunning?'已匹配':'配置一致，守护未运行';
-  $('#intelBadge').classList.toggle('changed',Boolean(different || !current));
-  $('#intelCompare').textContent=current ? '当前配置：'+installed+'　｜　本版一键默认：'+current.ids.join(' ') : d.maskVerifyNote;
-  if (d.gameRunning) {
-    $('#intelCompare').textContent+=d.actualNumbers?.length
-      ? '　｜　游戏实际：'+d.actualNumbers.join(' ')+(d.installed && d.actualMask!==d.installMask?'（与配置不同）':'')
-      : '　｜　暂时无法读取游戏实际绑定';
-  }
-  select.replaceChildren();
-  for (const c of choices) select.add(new Option((c.id===d.intelMode?'本版 · ':'')+c.label,c.id));
-  select.value=d.intelMode || '';
-  const preview=()=>{
-    const c=choices.find(x=>x.id===select.value);
-    $('#intelPreview').textContent=c ? '将勾选：'+c.ids.join(' ')+ '  ·  '+c.ids.length+' 线程'+(c.eCount?'，含 '+c.eCount+' 个小核线程':'，不含小核') : '不会覆盖旧配置，可在单独微调中恢复默认调度。';
-    $('#bindOnly').disabled=!c;
-    $('#releaseDefault').disabled=!c || c.id===d.intelMode;
-    select.disabled=!c;
-  };
-  select.onchange=preview;
-  $('#releaseDefault').onclick=()=>{ select.value=d.intelMode; preview(); };
-  $('#bindOnly').onclick=()=>installCpu({key:d.preset},select.value);
-  preview();
-}
-function presetMask(p) {
-  if (p.key===DET?.preset) return DET.suggestMask;
-  return 0;
-}
-
-function renderCpu() {
-  const grid = $('#cpuGrid');
-  grid.innerHTML = '';
-
-  PRESETS.forEach((entry) => {
-    let p=entry;
-    const mine = DET && DET.preset === p.key;
-    const recommended=DET?.intelChoices?.find(c=>c.id===DET.intelMode);
-    if (p.key.startsWith('intel_')) {
-      p={...p,bind:mine && recommended ? recommended.label : '按本机拓扑匹配',bindRange:mine && recommended ? recommended.ids.join(' ') : '全核'};
-    }
-    const installed = mine && DET.installed && DET.installMask===presetMask(p);
-
-    const el = document.createElement('div');
-    el.className = 'cpu-item' + (mine ? ' mine' : '') + (installed ? ' active' : '');
-    el.innerHTML = `
-      <div class="cpu-top">
-        <span class="cpu-tag">${p.tag}</span>
-        ${mine ? '<span class="mine-tag">你的处理器</span>' : ''}
-      </div>
-      <div class="cpu-name">${p.name}</div>
-      <div class="cpu-sub">${p.sub}</div>
-      <div class="cpu-bind">
-        <span>${installed ? '<b>已安装</b>' : '绑定 <b>' + p.bind + '</b>' + (p.bindRange === '全核' ? '' : ' · ' + p.bindRange)}</span>
-        <span class="cpu-go">${installed ? '重新安装 →' : '一键安装 →'}</span>
-      </div>
-    `;
-    if (mine && DET.affinitySupported) el.onclick=()=>installCpu(p);
-    else {
-      el.classList.add('unavailable');
-      el.querySelector('.cpu-go').textContent=mine?'不可用':'不匹配';
-    }
-    grid.appendChild(el);
-  });
-}
-
-async function installCpu(p, mode=DET?.intelMode || p.key) {
-  if (!DET || !DET.affinitySupported || p.key!==DET.preset) {log('已阻止安装：当前型号或拓扑不匹配','warn');return;}
-  if (!DET.isAdmin) {
-    if (confirm('仅更新绑核需要管理员权限。重启软件后重新选择方案并确认。')) {
-      const result=await window.api.restartAdmin();
-      if (result?.ok===false) log(result.message,'err');
-    }
-    return;
-  }
-  const pick=DET.intelChoices?.find(c=>c.id===mode);
-  if (DET.vendor==='Intel' && (!pick || !DET.maskVerified)) {log('已阻止安装：拓扑校验失败','err');return;}
-  const details=pick ? pick.label+'\n勾选：'+pick.ids.join(' ')+(pick.eCount?'（含小核）':'') : DET.suggestBindDesc;
-  if (!confirm('仅更新 PUBG 绑核？\n\n'+details+'\n\n更新登录守护，不改电源、显卡或键鼠。下次点击一键智能优化会重新采用本版默认。')) return;
-  setBusy(true,'正在复核 CPU 拓扑并更新守护…');
+async function clearLegacyGuard() {
+  if (!confirm('请先退出 PUBG。仅停止并移除旧版 OCBro 登录任务，保留本地文件和电源设置。清理后请重启电脑。')) return;
+  setBusy(true, '正在清理旧版登录任务…');
   try {
-    const result=await window.api.cpuInstall(mode);
-    logSteps(result.steps);
-    log(result.ok?'已更新，下一次启动 PUBG 时应用':result.message,result.ok?'ok':'err');
-    await refresh();
-  } catch(e) { log(e.message,'err'); }
-  finally { setBusy(false); }
-}
-
-async function restoreCpu() {
-  if (!confirm('确认恢复默认调度？\n\n会删除开机自启任务并还原相关设置。')) return;
-  setBusy(true, '正在恢复…');
-  const r = await window.api.cpuUninstall();
-  setBusy(false);
-  logSteps(r.steps);
-  log(r.ok ? '已恢复默认调度' : '恢复失败：' + r.message, r.ok ? 'ok' : 'err');
-  if (r.ok) await refresh();
-}
-
-async function updateInstallState() {
-  const el = $('#installState');
-  const hint = $('#cpuFootHint');
-  const on = DET && DET.installed && DET.installMask > 0;
-  if (on) {
-    el.textContent = `已安装 · 掩码 ${DET.installMask}`;
-    el.classList.add('ok');
-    if (hint) hint.textContent = `已安装：${DET.installTitle || '自定义预设'}（掩码 ${DET.installMask}），开游戏自动绑定`;
-  } else {
-    el.textContent = '尚未安装';
-    el.classList.remove('ok');
-    if (hint) hint.textContent = '换处理器、或者想撤掉，都点右边这个';
-  }
+    const r = await window.api.cpuUninstall();
+    log(r.message, r.ok ? 'ok' : 'err');
+    if (r.ok) await refresh();
+    alert(r.message);
+  } finally { setBusy(false); }
 }
 
 /* ---------------- 系统优化 ---------------- */
@@ -610,7 +454,7 @@ async function runPowerPlan() {
   if (!confirm(tip)) return;
 
   setBusy(true, '正在设置电源计划…');
-  log('第 4 步 · 电源计划', 'info');
+  log('第 3 步 · 电源计划', 'info');
   const r = await window.api.powerPlan();
   setBusy(false);
   logSteps(r.steps);
@@ -735,9 +579,9 @@ async function runAutoOptimize() {
   }
   const plan = powerPlanInfo();
   const planLine = plan
-    ? `④ 电源计划：切到「${plan.scheme}」+ 三项异类策略（回读确认）`
-    : '④ 电源计划：CPU 厂商未识别，自动跳过';
-  if (!confirm(`将根据当前硬件自动完成：\n\n① ${DET.affinitySupported ? DET.suggestBindDesc+'（安装登录守护）' : '跳过绑核，不撤销已有守护'}\n② NVIDIA 全局性能配置（如适用，影响其他游戏）\n③ 鼠标关闭加速，指针 6/11；键盘长按重复最快；开启游戏模式并关闭后台录制。四项均可独立恢复\n${planLine}。关闭当前方案插电时 USB 选择性暂停，可能增加功耗，可单独恢复。\n\n恢复范围以有效备份为准。性能变化请在相同场景下测试。\n\n是否继续？`)) return;
+    ? `③ 电源计划：切到「${plan.scheme}」+ 三项异类策略（回读确认）`
+    : '③ 电源计划：CPU 厂商未识别，自动跳过';
+  if (!confirm(`将根据当前硬件自动完成：\n\n① NVIDIA 全局性能配置（如适用，影响其他游戏）\n② 鼠标关闭加速，指针 6/11；键盘长按重复最快；开启游戏模式并关闭后台录制。四项均可独立恢复\n${planLine}。关闭当前方案插电时 USB 选择性暂停，可能增加功耗，可单独恢复。\n\n恢复范围以有效备份为准。性能变化请在相同场景下测试。\n\n是否继续？`)) return;
   autoRunning = true;
   const btn = $('#btnAutoOptimize');
   if (btn) btn.disabled = true;
@@ -759,7 +603,7 @@ async function runAutoOptimize() {
 }
 
 async function runRestoreAll() {
-  if (!confirm('恢复键鼠、游戏模式、后台录制、CPU 调度、系统、电源和 NVIDIA 设置？不会改动 PUBG 配置文件。')) return;
+  if (!confirm('恢复键鼠、游戏模式、后台录制、系统、电源和 NVIDIA 设置？不会改动 PUBG 配置文件。')) return;
   setBusy(true, '正在恢复优化前设置…');
   log('开始一键恢复', 'info');
   try {
@@ -775,13 +619,12 @@ async function runRestoreAll() {
 async function refresh() {
   const d = await window.api.detect();
   DET = d;
-  showIntel(d);
+
   await loadDashboard();
   if (!d?.cpuName) return;
-  renderCpu();
   tagMyGpu();
   renderGpuGuide();
-  updateInstallState();
+  $('#legacyPanel').hidden = !d.legacyGuard;
 }
 
 /* ---------------- 单独微调：默认收起，要用再点开 ---------------- */
@@ -902,7 +745,7 @@ const NOTICES = [
       '近期 PUBG 更新后，不少兄弟反馈进游戏<b>走三步就卡一下</b>、帧数忽高忽低。卡顿原因因机器而异，先记录同一场景的帧时间。'
     ],
     bullets: [
-      '打开软件点顶部「<b>一键智能优化</b>」，会按当前 CPU 重新匹配绑核、电源计划和系统优化项',
+      '打开软件点顶部「<b>一键智能优化</b>」，会根据硬件调整电源计划和系统设置',
       '「<b>关闭快速启动</b>」为单独可选项，一键优化不会自动关闭此功能',
       '优化完<b>重启一次</b>再进游戏，用同一个场景对比平均帧和 1% low'
     ],
@@ -1036,7 +879,7 @@ async function copyLaunch(btn) {
 if ($('#btnCopyRes')) $('#btnCopyRes').onclick = (e) => copyLaunch(e.currentTarget);
 
 /* ---------------- 绑定事件 ---------------- */
-$('#btnCpuRestore').onclick = restoreCpu;
+$('#btnCpuRestore').onclick = clearLegacyGuard;
 $('#btnAutoOptimize').onclick = runAutoOptimize;
 $('#btnRestoreAll').onclick = runRestoreAll;
 $('#btnSysOpt').onclick = runSysOpt;

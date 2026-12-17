@@ -6,7 +6,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 function flow(extra={}) {
   const handlers={},calls=[];
-  const hardware={cpuName:'test',vendor:'Intel',isAdmin:true,gameRunning:false,isNvidia:true,affinitySupported:true,suggestMask:2730,maskVerified:true,intelRelease:'1.10.0',intelMode:'odd',intelChoices:[{id:'odd',mask:2730,label:'odd'},{id:'range',mask:4094,label:'range'}],...extra};
+  const hardware={cpuName:'test',vendor:'Intel',isAdmin:true,gameRunning:false,isNvidia:true,...extra};
   const context={
     __dirname:path.join(__dirname,'..'),process:{env:{},argv:[],on(){}},
     require(name) {
@@ -27,9 +27,9 @@ function flow(extra={}) {
 test('实际主进程路由先优化键鼠和游戏，再切换电源并处理插电 USB',async()=>{
   const h=flow();
   assert.ok((await h.invoke('auto-optimize')).ok);
-  assert.deepEqual(h.calls.map(c=>c[0]),['detect.ps1','cpu_install.ps1','nvidia.ps1','profile_action.ps1','power_plan.ps1','profile_action.ps1']);
-  assert.deepEqual(h.calls[3][1],['-Action','apply','-Items','mouse,keyboard,gamemode,gamebar']);
-  assert.deepEqual(h.calls[5][1],['-Action','apply','-Items','usbpower']);
+  assert.deepEqual(h.calls.map(c=>c[0]),['detect.ps1','nvidia.ps1','profile_action.ps1','power_plan.ps1','profile_action.ps1']);
+  assert.deepEqual(h.calls[2][1],['-Action','apply','-Items','mouse,keyboard,gamemode,gamebar']);
+  assert.deepEqual(h.calls[4][1],['-Action','apply','-Items','usbpower']);
 });
 test('游戏运行时或未提权时一键优化不写入',async()=>{
   for (const data of [{gameRunning:true},{isAdmin:false}]) {
@@ -50,19 +50,12 @@ test('单项恢复隔离及非法项目拦截',async()=>{
 test('全部恢复包含五项，即使没有旧版系统备份',async()=>{
   const h=flow();
   assert.ok((await h.invoke('restore-all')).ok);
-  assert.deepEqual(h.calls[1],['profile_action.ps1',['-Action','restore','-Items','mouse,keyboard,gamemode,gamebar,usbpower']]);
+  assert.deepEqual(h.calls[0],['profile_action.ps1',['-Action','restore','-Items','mouse,keyboard,gamemode,gamebar,usbpower']]);
 });
 
-test('仅更新绑核只运行检测和 CPU 安装，拒绝非白名单方案',async()=>{
-  const h=flow();
-  assert.ok((await h.invoke('cpu-install',{mode:'range',mask:1})).ok);
-  assert.deepEqual(h.calls.map(c=>c[0]),['detect.ps1','cpu_install.ps1']);
-  assert.equal(h.calls[1][1][1],'4094');
-  assert.equal((await h.invoke('cpu-install',{mode:'other'})).ok,false);
-  assert.equal(h.calls.length,3);
-});
-test('换版后一键跟随新的默认方案',async()=>{
-  const h=flow({intelMode:'range',suggestMask:4094,installed:true,installMask:2730});
+test('旧配置不会自动触发绑定或卸载',async()=>{
+  const h=flow({legacyGuard:true,affinitySupported:true,suggestMask:2730});
   await h.invoke('auto-optimize');
-  assert.equal(h.calls[1][1][1],'4094');
+  assert.ok(h.calls.some(([file])=>file==='power_plan.ps1'));
+  assert.ok(h.calls.every(([file])=>!file.startsWith('cpu_')));
 });

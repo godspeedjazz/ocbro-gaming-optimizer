@@ -7,7 +7,7 @@ const updater = require('./updater');
 
 let win = null;
 let activeJob = '';
-const jobs = new Set(['profile','pubg-settings','cpu-install','cpu-uninstall','auto-optimize','restore-all','system-restore','system-opt','power-plan','nvidia','restart-admin','update-apply','update-download']);
+const jobs = new Set(['profile','pubg-settings','cpu-uninstall','auto-optimize','restore-all','system-restore','system-opt','power-plan','nvidia','restart-admin','update-apply','update-download']);
 function handle(channel, handler) {
   ipcMain.handle(channel, async (event, ...args) => {
     if (!win || win.isDestroyed() || event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) throw new Error('窗口来源无效');
@@ -260,7 +260,7 @@ function createWindow() {
       };
       await wait(7000);
       try {
-        // 自检：OCBRO_TEST_POWER=1 时真实调用一次第 4 步（走 preload → ipc → 脚本 全链路）
+        // 自检：OCBRO_TEST_POWER=1 时真实调用一次第 3 步（走 preload → ipc → 脚本 全链路）
         if (!app.isPackaged && process.env.OCBRO_TEST_POWER === '1') {
           const r = await win.webContents.executeJavaScript(
             'window.api.powerPlan().then(function(r){ return JSON.stringify(r); })'
@@ -294,7 +294,7 @@ function createWindow() {
           return;
         }
         if (!app.isPackaged && process.env.OCBRO_SHOT_POWER === '1') {
-          // 只截「③ 系统优化 + ④ 电源计划」：开发自检第 4 步的界面
+          // 只截「② 系统优化 + ③ 电源计划」：开发自检第 3 步的界面
           await win.webContents.executeJavaScript(`
             document.getElementById('advToggle').click();
             setTimeout(function () {
@@ -320,7 +320,7 @@ function createWindow() {
           `);
           await wait(900);
           await save('ocbro_gear.png');
-          // 再滚到区块底部，确认四步与说明没被日志栏挡住
+          // 再滚到区块底部，确认三步与说明没被日志栏挡住
           await win.webContents.executeJavaScript(`
             var s = document.getElementById('sec-gear');
             s.scrollIntoView({ block: 'end' }); 1
@@ -345,7 +345,7 @@ function createWindow() {
           setTimeout(() => app.quit(), 200);
           return;
         }        if (!app.isPackaged && process.env.OCBRO_SHOT_SYS === '1') {
-          // 只截「③ 系统优化」：确认新增开关与默认勾选状态（先关掉公告弹窗，免得挡住）
+          // 只截「② 系统优化」：确认新增开关与默认勾选状态（先关掉公告弹窗，免得挡住）
           await win.webContents.executeJavaScript(`
             var nm = document.getElementById('noticeModal');
             if (nm) nm.classList.remove('on');
@@ -513,64 +513,34 @@ handle('auto-optimize', async () => {
     if (!r.ok) report.steps.push({ text: `${label}未完成：${r.message || '未知错误'}`, ok: false });
   };
 
-  // 第 1 步 · CPU 核心绑定
-  // 只对已知拓扑安全映射的 CPU 应用固定 affinity；未知型号不猜测核心编号。
-  if (d.affinitySupported && Number(d.suggestMask) > 0) {
-    const cpu = await installDetectedCpu(d,d.intelMode || d.preset);
-    addSteps('① CPU 核心绑定', cpu);
-  } else {
-    report.steps.push({ text: '① CPU 核心绑定：未验证此拓扑，跳过绑核。已安装的守护不会自动撤销', ok: true });
-  }
-
-  // 第 2 步 · N 卡控制面板
+  // 第 1 步 · N 卡控制面板
   if (d.isNvidia) {
     const nv = await runPS('nvidia.ps1', ['-Action','perf','-NpiDir', NPI_DIR()], 120000);
-    addSteps('② N 卡控制面板', nv);
+    addSteps('① N 卡控制面板', nv);
   } else {
-    report.steps.push({ text: '② N 卡控制面板：未检测到 NVIDIA 显卡，跳过', ok: true });
+    report.steps.push({ text: '① N 卡控制面板：未检测到 NVIDIA 显卡，跳过', ok: true });
   }
 
-  // 第 3 步 · 系统优化（不含电源，电源是独立的第 4 步）
+  // 第 2 步 · 系统优化（不含电源，电源是独立的第 3 步）
   const sysItems = ['mouse','keyboard','gamemode','gamebar'];
   const sys = await changeSystem(sysItems);
-  addSteps('③ 系统优化', sys);
+  addSteps('② 系统优化', sys);
 
-  // 第 4 步 · 电源计划：先切方案（Intel 卓越性能 / AMD 双 CCD 平衡），再写三项异类策略
+  // 第 3 步 · 电源计划：先切方案（Intel 卓越性能 / AMD 双 CCD 平衡），再写三项异类策略
   const vendor = d.vendor === 'Intel' ? 'Intel' : (d.vendor === 'AMD' ? 'AMD' : null);
   if (vendor) {
     const ccd = ['single','dual'].includes(d.ccdType) ? d.ccdType : 'unknown';
     const plan = await runPS('power_plan.ps1', ['-Vendor', vendor, '-CcdType', ccd], 90000);
-    addSteps('④ 电源计划', plan);
+    addSteps('③ 电源计划', plan);
   } else {
-    report.steps.push({ text: '④ 电源计划：CPU 厂商无法确认，跳过（避免写入不适用的调度策略）', ok: false });
+    report.steps.push({ text: '③ 电源计划：CPU 厂商无法确认，跳过（避免写入不适用的调度策略）', ok: false });
   }
 
-  addSteps('④ USB 插电策略', await changeProfiles(['usbpower'],'apply'));
+  addSteps('③ USB 插电策略', await changeProfiles(['usbpower'],'apply'));
   const failures = report.steps.filter(s => !s.ok);
   report.ok = failures.length === 0;
   report.message = report.ok ? '智能优化流程完成；建议重启后进入游戏测试' : `优化流程部分完成，${failures.length} 项需要检查，请查看日志`;
   return report;
-});
-
-// The renderer can only request a named, pre-validated choice, never an arbitrary mask.
-function installDetectedCpu(d, mode) {
-  if (!d.isAdmin) return fail('需要管理员权限');
-  if (d.gameRunning !== false) return fail('请退出 PUBG 后再绑定');
-  if (!d.affinitySupported || !Number.isSafeInteger(d.suggestMask) || d.suggestMask<=0) return fail('当前处理器未通过验证');
-  const args=[];
-  let mask=d.suggestMask, title=d.presetTitle || d.cpuName;
-  if (d.vendor==='Intel') {
-    const pick=d.intelChoices?.find(c=>c.id===mode);
-    if (!d.maskVerified || !pick || d.intelRelease!==app.getVersion()) return fail('Intel 方案不可用或与当前发行版本不一致');
-    mask=pick.mask;
-    title='Intel · '+pick.label+' · v'+d.intelRelease;
-    args.push('-IntelMode',pick.id,'-Release',d.intelRelease);
-  } else if (d.vendor!=='AMD' || mode!=='amd_full' || d.preset!=='amd_full') return fail('没有匹配的预设');
-  return runPS('cpu_install.ps1',['-Mask',String(mask),'-Title',title,...args],120000);
-}
-handle('cpu-install',async (_e,{mode})=>{
-  const d=await runPS('detect.ps1',[],30000);
-  return installDetectedCpu(d,mode);
 });
 
 handle('cpu-uninstall', async () => {
@@ -590,7 +560,7 @@ handle('system-opt', async (_e, { items }) => {
   return changeSystem(items);
 });
 
-// 第 4 步 · 电源计划（单独执行）
+// 第 3 步 · 电源计划（单独执行）
 handle('power-plan', async () => {
   const d = await runPS('detect.ps1', [], 30000);
   if (!d || !d.cpuName) return { ok: false, message: '硬件识别失败，未修改电源设置', steps: [] };
@@ -605,14 +575,13 @@ handle('system-restore', async () => {
   return restoreSystem();
 });
 
-// 一键恢复：撤销核心守护、Windows 系统设置、电源策略和（如存在）NVIDIA 配置备份。
+// 一键恢复：撤销Windows 系统设置、电源策略和（如存在）NVIDIA 配置备份。
 handle('restore-all', async () => {
   const report = { ok: true, message: '', steps: [] };
   const add = (label, r) => {
     (r.steps || []).forEach(s => report.steps.push({ text: `${label}：${s.text}`, ok: !!s.ok }));
     if (!r.ok) { report.ok = false; report.steps.push({ text: `${label}恢复失败：${r.message || '未知错误'}`, ok: false }); }
   };
-  add('CPU 核心调度', await runPS('cpu_uninstall.ps1', [], 90000));
   add('输入、游戏及系统设置', await restoreSystem());
   const nvBackup = path.join('C:\\ProgramData\\OCBro\\backup\\nvdrs', 'nvdrsdb0.bin');
   if (fs.existsSync(nvBackup)) add('NVIDIA 配置', await runPS('nvidia.ps1', ['-Action','restore','-NpiDir', NPI_DIR()], 120000));
