@@ -1,0 +1,131 @@
+/release/OCBro-Gaming-Optimizer-v1.10.3.exe: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628212
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 953.13 MiB
+Data read: 108.16 MiB (ratio 8.81:1)
+Time: 248.817 sec (4 m 8 s)
+Start Date: 2026:12:17 08:50:21
+End Date:   2026:12:17 08:54:30
+/expanded/snapshot_blob.bin: OK
+/expanded/vk_swiftshader_icd.json: OK
+/expanded/LICENSE.electron.txt: OK
+/expanded/vulkan-1.dll: OK
+/expanded/OCBro_Gaming_Optimizer.exe: OK
+/expanded/icudtl.dat: OK
+/expanded/dxcompiler.dll: OK
+/expanded/chrome_200_percent.pak: OK
+/expanded/resources.pak: OK
+/expanded/electron_wer.dll: OK
+/expanded/d3dcompiler_47.dll: OK
+/expanded/vk_swiftshader.dll: OK
+/expanded/LICENSES.chromium.html: OK
+/expanded/resources/elevate.exe: OK
+/expanded/resources/donate.png: OK
+/expanded/resources/NeonNV/nvidiaProfileInspector.exe: OK
+/expanded/resources/NeonNV/gsync.nip: OK
+/expanded/resources/NeonNV/ocbro1.nip: OK
+/expanded/resources/NeonNV/godspeed.nip: OK
+/expanded/resources/NeonNV/nogsync.nip: OK
+/expanded/resources/app.asar: OK
+/expanded/resources/core/nvidia.ps1: OK
+/expanded/resources/core/cpu_uninstall.ps1: OK
+/expanded/resources/core/power_plan.ps1: OK
+/expanded/resources/core/system_opt.ps1: OK
+/expanded/resources/core/profile_action.ps1: OK
+/expanded/resources/core/profiles.ps1: OK
+/expanded/resources/core/detect.ps1: OK
+/expanded/resources/core/usb.ps1: OK
+/expanded/resources/core/cpu-policy-map.json: OK
+/expanded/resources/core/system_restore.ps1: OK
+/expanded/resources/core/backup.ps1: OK
+/expanded/ffmpeg.dll: OK
+/expanded/v8_context_snapshot.bin: OK
+/expanded/chrome_100_percent.pak: OK
+/expanded/locales/et.pak: OK
+/expanded/locales/nl.pak: OK
+/expanded/locales/en-US.pak: OK
+/expanded/locales/sl.pak: OK
+/expanded/locales/nb.pak: OK
+/expanded/locales/id.pak: OK
+/expanded/locales/fil.pak: OK
+/expanded/locales/ja.pak: OK
+/expanded/locales/vi.pak: OK
+/expanded/locales/lt.pak: OK
+/expanded/locales/sw.pak: OK
+/expanded/locales/am.pak: OK
+/expanded/locales/ta.pak: OK
+/expanded/locales/sr.pak: OK
+/expanded/locales/mr.pak: OK
+/expanded/locales/ru.pak: OK
+/expanded/locales/hr.pak: OK
+/expanded/locales/sv.pak: OK
+/expanded/locales/zh-TW.pak: OK
+/expanded/locales/fi.pak: OK
+/expanded/locales/ms.pak: OK
+/expanded/locales/bn.pak: OK
+/expanded/locales/fa.pak: OK
+/expanded/locales/es.pak: OK
+/expanded/locales/ml.pak: OK
+/expanded/locales/en-GB.pak: OK
+/expanded/locales/th.pak: OK
+/expanded/locales/cs.pak: OK
+/expanded/locales/uk.pak: OK
+/expanded/locales/tr.pak: OK
+/expanded/locales/hi.pak: OK
+/expanded/locales/it.pak: OK
+/expanded/locales/es-419.pak: OK
+/expanded/locales/el.pak: OK
+/expanded/locales/sk.pak: OK
+/expanded/locales/pt-BR.pak: OK
+/expanded/locales/ur.pak: OK
+/expanded/locales/af.pak: OK
+/expanded/locales/te.pak: OK
+/expanded/locales/ko.pak: OK
+/expanded/locales/de.pak: OK
+/expanded/locales/pt-PT.pak: OK
+/expanded/locales/pl.pak: OK
+/expanded/locales/lv.pak: OK
+/expanded/locales/ca.pak: OK
+/expanded/locales/zh-CN.pak: OK
+/expanded/locales/da.pak: OK
+/expanded/locales/hu.pak: OK
+/expanded/locales/bg.pak: OK
+/expanded/locales/gu.pak: OK
+/expanded/locales/fr.pak: OK
+/expanded/locales/kn.pak: OK
+/expanded/locales/ro.pak: OK
+/expanded/locales/ar.pak: OK
+/expanded/locales/he.pak: OK
+/asar/updater.js: OK
+/asar/preload.js: OK
+/asar/package.json: OK
+/asar/renderer/battle.png: OK
+/asar/renderer/donate.png: OK
+/asar/renderer/anton.ttf: OK
+/asar/renderer/index.html: OK
+/asar/renderer/qrcode.png: OK
+/asar/renderer/OFL.txt: OK
+/asar/renderer/gold.css: OK
+/asar/renderer/app.js: OK
+/asar/renderer/theme.js: OK
+/asar/renderer/style.css: OK
+/asar/renderer/anke-qr.png: OK
+/asar/main.js: OK
+/asar/pubg.js: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628212
+Engine version: 1.5.5
+Scanned directories: 7
+Scanned files: 106
+Infected files: 0
+Data scanned: 495.45 MiB
+Data read: 364.45 MiB (ratio 1.36:1)
+Time: 164.385 sec (2 m 44 s)
+Start Date: 2026:12:17 08:51:01
+End Date:   2026:12:17 08:53:46

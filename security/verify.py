@@ -24,7 +24,7 @@ def main():
             verify(f, items[path.name])
         if path.suffix.lower() == '.zip':
             with zipfile.ZipFile(path) as archive:
-                exe = 'OCBro-Gaming-Optimizer-v1.10.2.exe'
+                exe = 'OCBro-Gaming-Optimizer-v1.10.3.exe'
                 if archive.namelist() != [exe]:
                     raise SystemExit('Unexpected archive contents.')
                 with archive.open(exe) as f:

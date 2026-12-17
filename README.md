@@ -1,12 +1,12 @@
 # 超频兄弟 · PUBG 一键优化
 
-Windows 10 / 11 x64 · v1.10.2 公开测试版 · MIT
+Windows 10 / 11 x64 · v1.10.3 公开测试版 · MIT
 
-为 PUBG 玩家提供 CPU 绑核、显卡配置、输入设置和电源策略调整。每台电脑的结果可能不同。程序会改变系统设置，部分操作需要管理员权限。
+为 PUBG 玩家提供 CPU 电源调度、显卡配置和输入设置。每台电脑的结果可能不同。程序会改变系统设置，部分操作需要管理员权限。
 
-**使用前请阅读 [检测与风险记录](SECURITY.md)**。本版尚未签名，存在未解决的依赖风险，未完成 Windows 真机验证。遇到系统拦截请暂停操作，保留安全防护。
+**使用前请阅读 [检测与风险记录](SECURITY.md)**。本版尚未签名，存在未解决的依赖风险，已在 Windows Server 2022 测试启动，尚未完成游戏电脑实测。遇到系统拦截请暂停操作，保留安全防护。
 
-[GitHub 预发布下载](https://github.com/godspeedjazz/ocbro-gaming-optimizer/releases/tag/v1.10.2) · [SHA-256 清单](security/SHA256SUMS) · [隐私说明](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
+[GitHub 预发布下载](https://github.com/godspeedjazz/ocbro-gaming-optimizer/releases/tag/v1.10.3) · [SHA-256 清单](security/SHA256SUMS) · [隐私说明](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
 
 ![使用模拟硬件的界面示例](docs/interface.png)
 
@@ -14,26 +14,24 @@ Windows 10 / 11 x64 · v1.10.2 公开测试版 · MIT
 
 新用户默认使用「战场黑金」。若之前选择过其他主题，软件保留原选择。点击右上角「配色」的第一枚黑金色块即可切换。主图、字体均随应用分发，打开界面无需从网站加载素材。Anton 字体按 [SIL OFL](renderer/OFL.txt) 授权。战场背景为 AI 生成的示意图，本软件是独立第三方工具。
 
-## 选择合适的操作
+## 从旧版迁移
 
-如果只是想试另一套 Intel 核心编号，退出游戏，选择方案并点「仅更新绑核」。重启游戏后核对实际绑定。再次运行「一键智能优化」会使用本版默认方案，并调整其他系统项目。
+本版移除自动绑核和登录守护，CPU 只调整电源策略。升级不会自动卸载旧任务。若出现「清理旧版任务」，请退出 PUBG，以管理员身份打开工具，点击并确认，完成后重启电脑。清理只针对操作路径及参数匹配的 OCBroCoreGuard 任务，保留旧文件与备份。「一键恢复」也不会删除这个任务。
 
-以系统将六对大核线程编号为 0 至 11、小核为 12 至 19 的 i5-14600K 为例，任务管理器打勾表示允许运行。
+## 手动尝试处理器相关性（可选）
 
-| 方案 | 允许运行的逻辑处理器 |
-|---|---|
-| 本版默认 odd | 1、3、5、7、9、11 |
-| range | 1 至 11 |
-| even | 0、2、4、6、8、10 |
-| excludeOdd | 0、2、4、6、8、10 和 12 至 19，包含小核 |
+1. 进入 PUBG 大厅，按 Ctrl + Shift + Esc 打开任务管理器。在「详细信息」中右键 TslGame.exe，选择「设置相关性」，先截图记录原来的勾选。
 
-编号依赖实际硬件拓扑。程序会检查型号和线程配对，校验失败会跳过新方案。已有配置需手动恢复。
+2. 勾选代表允许使用。以 i5-14600K 为例，只有确认 0–11 是成对的大核线程时，才可试仅勾选 1、3、5、7、9、11。仅勾选 1–11 是另一种试法。不要照搬编号，无法确认或提示拒绝访问就跳过。
+
+3. 每次只改一项，用同一段回放比较平均帧和 1% Low。若更卡或没改善，按截图恢复原勾选。设置通常只对本次进程有效。
+
+请优先保留 Windows 默认调度。硬件配置、BIOS 和游戏更新都可能改变试验结果。
 
 ## 修改范围和恢复
 
 | 操作 | 影响 | 如何撤回 |
 |---|---|---|
-| CPU 绑核 | 可创建登录任务 OCBroCoreGuard，以当前账户最高权限运行本地 PowerShell 守护脚本 | 退出游戏，选择恢复默认调度，核对计划任务已移除 |
 | NVIDIA | 可改变全局驱动配置，影响其他游戏 | 使用显卡配置恢复，需要原驱动配置备份 |
 | 鼠标和键盘 | 关闭指针加速、设置速度及按键重复参数，无法据此推断端到端延迟 | 分别使用鼠标或键盘的恢复按钮 |
 | 游戏模式和后台录制 | 改变 Windows 游戏模式及系统录制设置 | 各项可单独恢复 |
@@ -47,7 +45,7 @@ Windows 10 / 11 x64 · v1.10.2 公开测试版 · MIT
 在下载目录执行以下 PowerShell 命令，将结果与 [发布清单](security/SHA256SUMS) 对照。ZIP 内为同一份便携 EXE。校验不一致请勿运行。
 
 ```powershell
-Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.2.exe -Algorithm SHA256
+Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.3.exe -Algorithm SHA256
 ```
 
 ## 从源码构建
@@ -61,7 +59,7 @@ npm run test:windows
 node node_modules/electron-builder/cli.js --win portable --x64 --publish never "-c.compression=normal" "-c.win.signAndEditExecutable=false"
 ```
 
-输出目录为 dist。v1.10.2 的 EXE 取自 GitHub Actions 的 Windows 构建。ZIP 只包含相同的便携 EXE。重新构建的文件可能因时间戳等差异产生不同摘要。CI 不会自动更换官网文件或推送更新。请勿混用不同版本的校验值。
+输出目录为 dist。v1.10.3 的 EXE 取自 GitHub Actions 的 Windows 构建。ZIP 只包含相同的便携 EXE。重新构建的文件可能因时间戳等差异产生不同摘要。CI 不会自动更换官网文件或推送更新。请勿混用不同版本的校验值。
 
 ## 反馈
 
