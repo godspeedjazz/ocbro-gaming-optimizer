@@ -1,4 +1,4 @@
-"""Verify downloaded OCBro v1.10.1 files with Python 3.9+ (no network)."""
+"""Verify downloaded OCBro v1.10.2 files with Python 3.9+ (no network)."""
 from pathlib import Path
 import hashlib, sys, zipfile
 def sha256(stream):
@@ -24,7 +24,7 @@ def main():
             verify(f, items[path.name])
         if path.suffix.lower() == '.zip':
             with zipfile.ZipFile(path) as archive:
-                exe = 'OCBro-Gaming-Optimizer-v1.10.1.exe'
+                exe = 'OCBro-Gaming-Optimizer-v1.10.2.exe'
                 if archive.namelist() != [exe]:
                     raise SystemExit('Unexpected archive contents.')
                 with archive.open(exe) as f:

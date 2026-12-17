@@ -1,14 +1,18 @@
 # 超频兄弟 · PUBG 一键优化
 
-Windows 10 / 11 x64 · v1.10.1 公开测试版 · MIT
+Windows 10 / 11 x64 · v1.10.2 公开测试版 · MIT
 
 为 PUBG 玩家提供 CPU 绑核、显卡配置、输入设置和电源策略调整。每台电脑的结果可能不同。程序会改变系统设置，部分操作需要管理员权限。
 
 **使用前请阅读 [检测与风险记录](SECURITY.md)**。本版尚未签名，存在未解决的依赖风险，未完成 Windows 真机验证。遇到系统拦截请暂停操作，保留安全防护。
 
-[GitHub 预发布下载](https://github.com/godspeedjazz/ocbro-gaming-optimizer/releases/tag/v1.10.1) · [SHA-256 清单](security/SHA256SUMS) · [隐私说明](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
+[GitHub 预发布下载](https://github.com/godspeedjazz/ocbro-gaming-optimizer/releases/tag/v1.10.2) · [SHA-256 清单](security/SHA256SUMS) · [隐私说明](docs/PRIVACY.md) · [更新记录](CHANGELOG.md)
 
 ![使用模拟硬件的界面示例](docs/interface.png)
+
+## 选择配色
+
+新用户默认使用「战场黑金」。若之前选择过其他主题，软件保留原选择。点击右上角「配色」的第一枚黑金色块即可切换。主图、字体均随应用分发，打开界面无需从网站加载素材。Anton 字体按 [SIL OFL](renderer/OFL.txt) 授权。战场背景为 AI 生成的示意图，本软件是独立第三方工具。
 
 ## 选择合适的操作
 
@@ -43,7 +47,7 @@ Windows 10 / 11 x64 · v1.10.1 公开测试版 · MIT
 在下载目录执行以下 PowerShell 命令，将结果与 [发布清单](security/SHA256SUMS) 对照。ZIP 内为同一份便携 EXE。校验不一致请勿运行。
 
 ```powershell
-Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.1.exe -Algorithm SHA256
+Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.2.exe -Algorithm SHA256
 ```
 
 ## 从源码构建
@@ -57,7 +61,7 @@ npm run test:windows
 node node_modules/electron-builder/cli.js --win portable --x64 --publish never "-c.compression=normal" "-c.win.signAndEditExecutable=false"
 ```
 
-输出目录为 dist。v1.10.1 的 EXE 取自 GitHub Actions 的 Windows 构建。ZIP 只包含相同的便携 EXE。重新构建的文件可能因时间戳等差异产生不同摘要。CI 不会自动更换官网文件或推送更新。官网上的 v1.10.0 是旧版，请勿将两个版本的校验值混用。
+输出目录为 dist。v1.10.2 的 EXE 取自 GitHub Actions 的 Windows 构建。ZIP 只包含相同的便携 EXE。重新构建的文件可能因时间戳等差异产生不同摘要。CI 不会自动更换官网文件或推送更新。请勿混用不同版本的校验值。
 
 ## 反馈
 
