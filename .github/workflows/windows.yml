@@ -30,7 +30,7 @@ jobs:
           if ($failed.Count) { throw "Failed tests: $failed" }
       - name: Build portable application
         if: always() && !cancelled()
-        run: npx --no-install electron-builder --win portable --x64 -c.compression=normal -c.win.signAndEditExecutable=false
+        run: node node_modules/electron-builder/cli.js --win portable --x64 --publish never "-c.compression=normal" "-c.win.signAndEditExecutable=false"
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Verify website EXE and scan both copies with Defender
@@ -48,11 +48,14 @@ jobs:
           Invoke-WebRequest "https://abu520.fun/dl/$name" -OutFile $dest
           if ((Get-FileHash $dest).Hash -ne '04CC43C38F88DB816AD30CA8C3103004F6403986727D611D20172F1D5F86E0B6') { throw 'Website hash mismatch' }
           $mp = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
-          foreach ($target in @($folder.FullName, (Resolve-Path dist).Path)) {
+          $targets = @($folder.FullName)
+          if (Test-Path dist) { $targets += (Resolve-Path dist).Path }
+          foreach ($target in $targets) {
             & $mp -Scan -ScanType 3 -File $target -DisableRemediation
             if ($LASTEXITCODE -ne 0) { throw "Defender scan did not pass for $target" }
           }
-          Get-FileHash $dest,dist/*.exe | Format-List
+          Get-FileHash $dest | Format-List
+          if (Test-Path dist) { Get-FileHash dist/*.exe | Format-List }
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-ci-build

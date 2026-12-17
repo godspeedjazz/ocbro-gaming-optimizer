@@ -40,3 +40,9 @@ clamscan -r --max-filesize=512M --max-scansize=1500M --max-scantime=300000 /targ
 ## 报告问题
 
 如果发现可能危及用户的行为，请停止运行，保留文件摘要、系统版本和已脱敏的日志，通过[站点联系页](https://abu520.fun/contact)私下联系维护者。不要在公开 Issue 中上传个人信息、密钥或原始备份。
+
+## Windows 环境复核
+
+[Windows Server 2022 测试](https://github.com/godspeedjazz/ocbro-gaming-optimizer/actions/runs/49959306819) 发现，Windows PowerShell 读取内容为 `[]` 的备份时没有按预期报错。该项测试失败。输入、USB 和 Intel 拓扑模拟通过。请保留独立备份，不能依赖本版处理损坏的备份。Linux 模拟结果不能代替 Windows 测试。
+
+CodeQL 对 main.js 中重启时的开发模式参数转义发出一项高危告警。打包版该参数列表为空，尚未确认其对发行版的实际影响。此记录没有将告警标记为已修复。

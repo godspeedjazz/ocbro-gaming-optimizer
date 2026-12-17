@@ -54,7 +54,7 @@ Get-FileHash .\OCBro-Gaming-Optimizer-v1.10.0.exe -Algorithm SHA256
 npm ci --ignore-scripts
 npm test
 npm run test:windows
-npx --no-install electron-builder --win portable --x64 -c.compression=normal -c.win.signAndEditExecutable=false
+node node_modules/electron-builder/cli.js --win portable --x64 --publish never "-c.compression=normal" "-c.win.signAndEditExecutable=false"
 ```
 
 输出目录为 dist。现有官网 EXE 是 Linux 环境交叉打包的历史产物。Windows CI 生成的是独立构建，两者可能因时间戳、封装和构建环境而具有不同哈希。CI 不自动替换官网文件，也不会向现有用户推送更新。
