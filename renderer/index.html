@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cyber">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="data:,">
+  <title>超频兄弟吃鸡一键优化</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="titlebar">
+    <div class="brand">
+      <div class="logo">OC</div>
+      <div class="brand-txt">
+        <h1>超频兄弟吃鸡一键优化</h1>
+        <span class="ver" id="ver" title="点击检查更新">v1.0</span>
+      </div>
+    </div>
+    <div class="tb-slogan" aria-hidden="true">
+      <span class="tbs-line"></span>
+      <span class="tbs-txt">告别繁琐设置，从此不求人！</span>
+      <span class="tbs-line"></span>
+    </div>
+    <div class="winbtns">
+      <div class="theme-pick" id="themePick" title="换一套界面配色">
+        <span>配色</span>
+        <button class="tp" data-theme="cyber" title="赛博紫青（默认）"></button>
+        <button class="tp" data-theme="lava" title="熔岩橙金"></button>
+        <button class="tp" data-theme="white" title="极白钛银"></button>
+      </div>
+      <button id="btnMin" title="最小化">—</button>
+      <button id="btnDonate" title="支持开发者 · 请我喝瓶水">♥ 打赏</button>
+      <button id="btnClose" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <div class="hero" id="heroTop">
+    <div class="devices">
+      <div class="device">
+        <label>处理器</label>
+        <b id="cpuName">正在检测…</b>
+        <span id="cpuSpec"></span>
+      </div>
+      <div class="device">
+        <label>显卡</label>
+        <b id="gpuName">—</b>
+      </div>
+      <div class="device">
+        <label>内存</label>
+        <b id="ram">—</b>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <div class="ha-row">
+        <button class="btn primary" id="btnAutoOptimize">⚡ 一键智能优化</button>
+        <button class="btn ghost" id="btnRestoreAll">一键恢复</button>
+        <div class="admin-badge" id="adminBadge">检测权限中</div>
+      </div>
+      <p class="ha-note">四步一起做完：① CPU 绑核 · ② N 卡控制面板 · ③ 键鼠与游戏模式 · ④ 电源计划</p>
+    </div>
+  </div>
+
+  <nav class="steps" id="steps">
+    <span class="steps-label">跳转</span>
+    <button class="step on" data-go="heroTop"><i>1</i>一键优化</button>
+    <button class="step" data-go="sec-input">键鼠与赛前检查</button>
+    <button class="step" data-go="sec-adv"><i>2</i>单独微调</button>
+    <button class="step" data-go="sec-dlss"><i>3</i>画质 DLSS</button>
+    <button class="step" data-go="sec-gear"><i>4</i>外设 · 启动项</button>
+    <button class="step" data-go="sec-oc"><i>5</i>超频 · 扫码</button>
+  </nav>
+
+  <main id="main">
+    <div class="col-main">
+
+      <section class="card" id="sec-input">
+        <header>
+          <span class="idx">01</span>
+          <div class="h-txt">
+            <h2>键鼠与游戏模式</h2>
+            <p>已加入一键优化 · 键鼠与游戏设置按账户备份，USB 按电源方案备份</p>
+          </div>
+          <button class="btn small ghost" id="refreshStatus">刷新状态</button>
+        </header>
+        <div id="intelPanel" hidden>
+          <div class="intel-heading"><b id="intelTitle">Intel · PUBG 绑核</b><span id="intelBadge"></span></div>
+          <p id="intelCompare"></p>
+          <div class="intel-options">
+            <select id="intelMode" aria-label="仅更新绑核的测试方案"></select>
+            <button class="btn small" id="bindOnly">仅更新绑核</button>
+            <button class="btn small ghost" id="releaseDefault">选本版默认</button>
+          </div>
+          <p id="intelPreview" aria-live="polite"></p>
+        </div>
+        <div class="profile-grid" id="profileGrid"></div>
+        <div class="usb-line">
+          <div><b>USB 插电策略</b><span id="usbState">正在读取…</span></div>
+          <div class="row">
+            <button class="btn small" id="usbApply" disabled>关闭选择性暂停</button>
+            <button class="btn small ghost" id="usbRestore" disabled>恢复 USB</button>
+          </div>
+        </div>
+        <p class="profile-note">USB 策略作用于当前电源方案的所有 USB 设备，仅插电时生效。键盘设置影响长按重复，不改变首次按键延迟。鼠标设置影响 Windows 指针，使用原始输入的游戏可能不受影响。</p>
+        <div class="match-head">
+          <b>PUBG 赛前检查</b>
+          <span id="matchStatus" role="status">正在读取…</span>
+        </div>
+        <div id="matchStats"></div>
+        <div class="match-footer">
+          <span id="matchBackup">正在检查本地设置…</span>
+          <div class="row">
+            <button class="btn small" data-config="backup" disabled>备份配置</button>
+            <button class="btn small ghost" data-config="restore" disabled>恢复配置</button>
+            <button class="btn small ghost" data-config="undo" hidden>撤销还原</button>
+            <button class="btn small" id="launchPubg" disabled>Steam 启动</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card adv" id="sec-adv">
+        <header class="adv-head" id="advToggle">
+          <span class="idx">2</span>
+          <div class="h-txt">
+            <h2>单独微调 · 进阶</h2>
+            <p>上面「一键优化」已经把这四块都做过了。这里只在换硬件、想自己挑项目、或者要重做某一项时才用</p>
+          </div>
+          <span class="h-badge" id="advBadge">点开</span>
+        </header>
+
+        <div class="adv-body" id="advBody" hidden>
+
+          <div class="adv-block">
+            <div class="ab-h">
+              <b>① CPU 核心绑定</b>
+              <span id="installState">尚未安装</span>
+            </div>
+            <div class="cpu-grid" id="cpuGrid"></div>
+            <div class="cpu-foot">
+              <span class="foot-hint" id="cpuFootHint">换处理器、或者想撤掉，都点右边这个</span>
+              <button class="btn ghost small" id="btnCpuRestore">恢复默认调度</button>
+            </div>
+          </div>
+
+          <div class="adv-block">
+            <div class="ab-h">
+              <b>② N 卡设置</b>
+              <span>只对 NVIDIA 有效 · 加载 ocbro1.nip 全局配置 · 写入前自动备份 · 三个按钮里一键优化只做了第一个</span>
+            </div>
+            <div class="row">
+              <button class="btn primary" data-nv="perf">一键性能优化</button>
+              <button class="btn" data-nv="gsync">开启 G-SYNC</button>
+              <button class="btn ghost" data-nv="restore">还原显卡配置</button>
+            </div>
+          </div>
+
+          <div class="adv-block">
+            <div class="ab-h">
+              <b>③ 系统优化</b>
+              <span>默认包含键鼠、USB 插电策略、游戏模式与后台录制。勾选仅影响「优化所选」，可在上方逐项恢复。</span>
+            </div>
+            <div class="checks" id="sysChecks"></div>
+            <div class="row">
+              <button class="btn primary" id="btnSysOpt">优化所选</button>
+              <button class="btn ghost" id="btnSysRestore">还原系统与电源</button>
+            </div>
+          </div>
+
+          <div class="adv-block">
+            <div class="ab-h">
+              <b>④ 电源计划</b>
+              <span>先切方案，再写三项策略 · 写完逐项回读 · 只改这三项，最小/最大状态交给方案自带</span>
+            </div>
+            <div class="pp-box" id="powerPlanInfo"></div>
+            <div class="row">
+              <button class="btn primary" id="btnPowerPlan">应用电源计划</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="card" id="sec-dlss">
+        <header>
+          <span class="idx">3</span>
+          <div class="h-txt">
+            <h2>吃鸡画质 · DLSS 怎么选</h2>
+            <p>档位名和游戏里一模一样，照着名字点就行；先看速查表，再看自己显卡那一栏</p>
+          </div>
+          <span class="h-badge hi">必看</span>
+        </header>
+
+        <div class="quick" id="quick"></div>
+
+        <div class="gpu-tabs" id="gpuTabs">
+          <button class="gpu-tab" data-gen="30"><b>RTX 30 系</b><span>省性能优先</span></button>
+          <button class="gpu-tab" data-gen="40"><b>RTX 40 系</b><span>2K 最舒服</span></button>
+          <button class="gpu-tab" data-gen="50"><b>RTX 50 系</b><span>画质随便开</span></button>
+        </div>
+
+        <div id="gpuBody"></div>
+
+        <div class="oc-stop">
+          <div class="oc-stop-t">超频主机最好别开</div>
+          <div class="oc-stop-d">
+            DLSS 是把画面「重构」一遍，不是白给的帧。超频换来的原生帧率和低延迟优势会被吃掉一截；
+            而且核心、显存本来就在边缘，一压更容易把不稳定表现成画面发糊、偶尔闪一下，
+            排查时根本分不清是超频没稳住还是画质设置的问题。超频机就原生 + 抗锯齿「中」，最省事也最稳。
+          </div>
+        </div>
+
+        <div class="q-sep"><span>其余画质 · 竞技向（三栏通用）</span></div>
+        <div class="q-chips" id="qChips"></div>
+
+        <div class="q-foot">
+          <span class="q-key">前提：抗锯齿必须设「中」或以上，高级里才会出现「分辨率缩放方式」，设成低就一直看不到 DLSS</span>
+          <button class="btn ghost small" id="btnPubgCfg">打开吃鸡配置目录</button>
+        </div>
+      </section>
+
+      <section class="card" id="sec-gear">
+        <header>
+          <span class="idx">4</span>
+          <div class="h-txt">
+            <h2>外设 · 启动项</h2>
+            <p>软件改不了的部分都在这：鼠标轮询率要进鼠标驱动调，分辨率要加 Steam 启动项，灵敏度找人调</p>
+          </div>
+          <span class="h-badge hi">照抄即可</span>
+        </header>
+
+        <div class="q-sep"><span>鼠标轮询率 · 进鼠标驱动里调</span></div>
+        <div class="poll-grid">
+          <div class="poll-card">
+            <div class="poll-hz">500 Hz</div>
+            <div class="poll-tag rec">推荐 · 压枪最稳</div>
+            <p>每秒上报 500 次。指针更稳、压枪时准星不容易飘，手感偏「沉」，多数人用这个打吃鸡最舒服。</p>
+          </div>
+          <div class="poll-card">
+            <div class="poll-hz">1000 Hz</div>
+            <div class="poll-tag">跟手最快</div>
+            <p>每秒上报 1000 次。转向最跟手、甩枪响应最快，但准星更「活」，压枪需要更强的控制力。</p>
+          </div>
+        </div>
+        <div class="gear-warn">
+          <em>怎么调</em>
+          <span>轮询率由鼠标硬件和厂商驱动决定，<b>本软件改不了</b>。装鼠标自带的驱动（罗技 G HUB / 雷蛇 Synapse / 毒蝰 / GPW 等），
+          在里面找到「轮询率 / 回报率 / Polling Rate」改成 500 或 1000 即可。两个都试一下，选自己压枪更稳的那个。</span>
+        </div>
+
+        <div class="q-sep"><span>俄式比例 1440×1080（4:3 拉伸）· 启动项</span></div>
+        <div class="launch">
+          <div class="launch-code">
+            <code id="launchRes">-ResX=1440 -ResY=1080</code>
+            <button class="btn primary small" id="btnCopyRes">复制</button>
+          </div>
+          <ol class="launch-steps">
+            <li><b>先建自定义分辨率</b>（不能跳过，跳过游戏内界面会错乱）：桌面右键 → NVIDIA 控制面板 → 更改分辨率 → 自定义 → 创建自定义分辨率，水平填 <b>1440</b>、垂直填 <b>1080</b>，刷新率保持和显示器一致 → 测试 → 保存。
+              <span class="ls-note">A 卡在 AMD 软件 → 显示器 → 自定义分辨率里建，步骤同理。</span></li>
+            <li>控制面板 → 调整桌面尺寸和位置：缩放模式选<b>全屏</b>，执行缩放选 <b>GPU</b>，勾上<b>覆盖由游戏和程序设置的缩放模式</b>。</li>
+            <li>Steam 库 → 右键 <b>PLAYERUNKNOWN'S BATTLEGROUNDS</b> → 属性 → 常规 → 启动选项，把上面那串粘进去。</li>
+            <li>进游戏大厅，等角色显示出来后<b>按两下 F11</b>。上下有黑边是正常的，进对局后就没了。</li>
+          </ol>
+          <div class="gear-warn soft">
+            <em>效果</em>
+            <span>人物模型横向变宽，远处缩成一点的敌人更显眼；枪械纵向后坐力在视觉上被压缩，压枪手感更顺。
+              这是官方认可的合法视野调整，不是插件，不会因此封号。<b>注意：拉伸后移动速度看起来会变快，需要一点时间适应。</b></span>
+          </div>
+        </div>
+
+        <div class="q-sep"><span>灵敏度调试 · 抖音安可</span></div>
+        <div class="sens">
+          <div class="sens-qr">
+            <img src="anke-qr.png" alt="灵敏度调试大神 抖音安可 微信二维码" id="ankeQrImg"
+>
+            <span class="qr-tip">二维码<br>缺失</span>
+          </div>
+          <div class="sens-txt">
+            <div class="sens-name">灵敏度调试大神<span class="sens-tag">抖音 · 安可</span></div>
+            <p>压枪不稳、准星乱飘、转身过头或转不到位，说到底是<b>灵敏度没调对</b>。
+              轮询率、分辨率这些是硬件和启动项的事，真正决定手感的是游戏内灵敏度那一套数值。</p>
+            <p>安可专门做吃鸡灵敏度调试，微信扫码加好友即可。<b>本软件不提供、也不修改任何灵敏度数值</b>，这一项纯属推荐。</p>
+            <div class="row">
+              <button class="btn primary small" id="btnCopyAnke">复制二维码</button>
+              <button class="btn ghost small" id="btnOpenAnke">打开二维码</button>
+            </div>
+            <p class="sens-tip">扫码没反应：把这张二维码存成图片，用微信「扫一扫 → 相册」选图识别。</p>
+          </div>
+        </div>
+
+        <div class="q-foot">
+          <span class="q-key">以上都是游戏外设置，不影响本软件的任何优化项；想撤销直接删掉启动项、删掉自定义分辨率即可</span>
+        </div>
+      </section>
+
+      <section class="card" id="sec-oc">
+        <header>
+          <span class="idx">5</span>
+          <div class="h-txt">
+            <h2>超频调试 · 系统安装</h2>
+            <p>想超频、想重装系统、机器有毛病，都可以扫码或搜微信号加我，一对一处理</p>
+          </div>
+          <span class="h-badge hi">扫码联系</span>
+        </header>
+
+        <div class="oc-wrap">
+          <div class="oc-main">
+            <ul class="oc-list">
+              <li><b>超频调试</b>频率、电压、内存时序，压测稳定了再交付</li>
+              <li><b>系统安装</b>重装系统、纯净镜像、驱动补齐，装完直接能用</li>
+              <li><b>竞技调校</b>吃鸡 / CS / 瓦 的画面和延迟统一一套标准</li>
+              <li><b>远程排障</b>掉驱动、蓝屏、网络、外设，连过去直接看</li>
+            </ul>
+            <div class="oc-flow">
+              <div><i>1</i><span>加好友时说下配置和毛病，发张配置截图最快</span></div>
+              <div><i>2</i><span>约好时间远程连过去，全程你看着操作，不改就别扭</span></div>
+              <div><i>3</i><span>调完当场跑一轮压测，稳了才算交付</span></div>
+            </div>
+          </div>
+          <div class="oc-side">
+            <div class="oc-side-t">微信扫码联系 · 可以单独发</div>
+            <div class="wx-id">
+              <span class="wx-k">微信号</span>
+              <b class="wx-v" id="wxId">OCBRO1</b>
+              <button class="wx-copy" id="btnCopyWx">复制</button>
+            </div>
+            <p class="wx-tip">扫码没反应也没事：微信 → 右上角 + → 添加朋友，搜索 <b>OCBRO1</b> 就能找到我。</p>
+            <p>二维码一直在右侧，可复制成图片直接发人；网咖 / 工作室批量部署也能接</p>
+            <div class="row">
+              <button class="btn primary small" id="btnCopyQr">复制二维码</button>
+              <button class="btn ghost small" id="btnOpenQr">打开二维码</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="col-side">
+      <div class="card qr-card">
+        <h3>超频调试 · 系统安装</h3>
+        <div class="qr-box" id="qrBox">
+          <img src="qrcode.png" alt="超频兄弟微信二维码" id="qrImg"
+>
+          <span class="qr-tip">二维码<br>待替换</span>
+        </div>
+        <p class="qr-title">微信扫码，直接聊</p>
+        <p class="qr-sub">费用合理 · 主打口碑</p>
+        <div class="qr-wx">微信号（可手动搜索）<b id="wxId2" title="点击复制">OCBRO1</b></div>
+        <button class="btn ghost small full" id="btnCopyQr2">复制二维码</button>
+      </div>
+
+      <div class="card tips">
+        <h4>使用说明</h4>
+        <ul>
+          <li>普通玩家只需点击顶部「一键智能优化」，它会按 ①绑核 → ②N 卡 → ③系统优化 → ④电源计划 的顺序做完</li>
+          <li>④ 电源计划：Intel 切「卓越性能」，AMD 双 CCD 切「平衡」；只写三项异类调度策略，写完逐项回读确认</li>
+          <li>② N 卡设置写入的是驱动全局配置文件（ocbro1.nip）。部分隐藏项在 NVIDIA 控制面板里不显示属正常；若装了新版 NVIDIA App 且发现设置被改回去，关掉 App 后重新点一次，再重开游戏</li>
+          <li>核心调度通过 Windows 计划任务在登录后运行</li>
+          <li>所有改动均应先备份，恢复功能可撤销受支持的改动</li>
+          <li>绿色便携运行：不注入游戏、不修改游戏文件、不读取账号密码</li>
+          <li>首次优化会写入系统设置并创建调度任务；可用一键恢复撤销受支持项目</li>
+          <li>反作弊规则由游戏厂商决定，任何工具都无法承诺绝对不会误封</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <div class="logbar">
+    <div class="log-head">
+      <span>执行日志</span>
+      <button id="btnOpenLog">打开日志目录</button>
+    </div>
+    <div class="log-body" id="log"></div>
+  </div>
+
+  <!-- 打赏 -->
+  <div class="modal" id="donateModal">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-box donate-box">
+      <div class="modal-head">
+        <h3>支持超频兄弟<small>随意就好</small></h3>
+        <button id="btnDonateClose" title="关闭">✕</button>
+      </div>
+      <img class="modal-shot" id="donateImg" src="donate.png" alt="赞赏码">
+      <p class="modal-tip">微信扫码 / 长按识别，<b>感谢兄弟拾爱 ♥</b></p>
+    </div>
+  </div>
+
+  <!-- 更新 -->
+  <div class="modal" id="updModal">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-box upd-box">
+      <div class="modal-head">
+        <h3><span id="updTitle">检查更新</span><small id="updSub"></small></h3>
+        <button id="btnUpdClose" title="关闭">✕</button>
+      </div>
+      <div class="upd-body">
+        <div class="upd-ver">
+          <span>当前版本 <b id="updCur">—</b></span>
+          <span class="upd-arrow" id="updArrow">›</span>
+          <span class="upd-new" id="updNew">—</span>
+        </div>
+        <ul class="upd-notes" id="updNotes"></ul>
+        <p class="upd-msg" id="updMsg">正在检查…</p>
+        <div class="upd-prog" id="updProg">
+          <div class="upd-bar"><i id="updBar"></i></div>
+          <span id="updPct">0%</span>
+        </div>
+      </div>
+      <div class="upd-foot">
+        <button class="btn ghost small" id="btnUpdPage">打开发布页</button>
+        <button class="btn primary small" id="btnUpdGo">立即更新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 公告弹窗：内容写在 app.js 的 NOTICES 数组里，到期自动停止弹 -->
+  <div class="modal" id="noticeModal">
+    <div class="modal-mask" data-close="1"></div>
+    <div class="modal-box notice-box">
+      <div class="modal-head">
+        <h3><span id="ntBadge">重要提醒</span><small id="ntDate"></small></h3>
+        <button id="btnNoticeClose" title="关闭">✕</button>
+      </div>
+      <div class="nt-body">
+        <h4 id="ntTitle"></h4>
+        <div id="ntParas"></div>
+        <ul class="nt-list" id="ntBullets"></ul>
+        <div class="nt-tip" id="ntTip"></div>
+        <div id="ntParasEnd"></div>
+      </div>
+      <div class="nt-foot">
+        <button class="btn primary" id="btnNoticeOk">知道了，放心食用</button>
+      </div>
+      <p class="nt-footnote" id="ntFootnote"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

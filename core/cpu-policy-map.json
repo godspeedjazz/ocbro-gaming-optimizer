@@ -1,0 +1,85 @@
+{
+  "version": "2.0",
+  "note": "第 4 步电源计划的参数表。脚本 core/power_plan.ps1 的取值必须与此表一致；改值先改这里再改脚本。",
+  "schemes": {
+    "ultimate": "e9a42b02-d5df-448d-aa00-03f14749eb61",
+    "highPerformance": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+    "balanced": "381b4222-f694-41f0-9685-ff5bb260df2e"
+  },
+  "settings": {
+    "heterogeneousSchedulingPolicy": {
+      "guid": "93b8b6dc-0698-4d1c-9ee4-0644e900c85d",
+      "alias": "SCHEDPOLICY",
+      "label": "异类线程调度策略",
+      "values": {
+        "allProcessors": 0,
+        "performantProcessors": 1,
+        "preferPerformant": 2,
+        "efficientProcessors": 3,
+        "preferEfficient": 4,
+        "automatic": 5
+      }
+    },
+    "shortSchedulingPolicy": {
+      "guid": "bae08b81-2d5e-4688-ad6a-13243356654b",
+      "alias": "SHORTSCHEDPOLICY",
+      "label": "异类短运行线程调度策略",
+      "values": {
+        "allProcessors": 0,
+        "performantProcessors": 1,
+        "preferPerformant": 2,
+        "efficientProcessors": 3,
+        "preferEfficient": 4,
+        "automatic": 5
+      }
+    },
+    "effectiveHeteroPolicy": {
+      "guid": "7f2f5cfa-f10c-4823-b5e1-e93ae85f46b5",
+      "alias": "HETEROPOLICY",
+      "label": "生效的异类策略",
+      "values": {
+        "policy0": 0,
+        "policy1": 1,
+        "policy2": 2,
+        "policy3": 3,
+        "policy4": 4
+      },
+      "note": "Intel 大小核取 0；AMD 取 4（首选高效处理器）"
+    }
+  },
+  "untouched": [
+    "PROCTHROTTLEMIN（最小处理器状态）",
+    "PROCTHROTTLEMAX（最大处理器状态）",
+    "PERFBOOSTMODE（处理器性能提升模式）",
+    "CPMINCORES（核心停放下限）"
+  ],
+  "untouchedReason": "卓越性能方案出厂即为 100 / 100 / 激进(2) / 100，切过去就已经是满值；再写一遍只会扩大出错面，也会让「还原」把 100 拉回 5。",
+  "profiles": {
+    "intelHybrid": {
+      "powerPlan": "ultimate",
+      "heterogeneousSchedulingPolicy": 5,
+      "shortSchedulingPolicy": 1,
+      "effectiveHeteroPolicy": 0
+    },
+    "intelStandard": {
+      "powerPlan": "ultimate",
+      "heterogeneousSchedulingPolicy": 5,
+      "shortSchedulingPolicy": 1,
+      "effectiveHeteroPolicy": 0,
+      "note": "非大小核 Intel 上若系统不提供这几项，脚本自动跳过，只切电源方案"
+    },
+    "amdSingleCcd": {
+      "powerPlan": "ultimate",
+      "heterogeneousSchedulingPolicy": 0,
+      "shortSchedulingPolicy": 0,
+      "effectiveHeteroPolicy": 4
+    },
+    "amdDualCcd": {
+      "powerPlan": "balanced",
+      "heterogeneousSchedulingPolicy": 0,
+      "shortSchedulingPolicy": 0,
+      "effectiveHeteroPolicy": 4,
+      "note": "双 CCD（含 X3D）只有「平衡」方案调度才正确，不切卓越性能"
+    }
+  }
+}

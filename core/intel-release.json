@@ -1,0 +1,9 @@
+{
+  "version": "1.10.0",
+  "label": "PUBG 绑核方案测试版",
+  "groups": {
+    "intel_6p_odd": "odd",
+    "intel_12_8p_odd": "odd",
+    "intel_8p_odd": "odd"
+  }
+}

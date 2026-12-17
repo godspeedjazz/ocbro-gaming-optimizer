@@ -1,0 +1,80 @@
+{
+  "name": "oc-bro-pubg-optimizer",
+  "version": "1.10.0",
+  "description": "超频兄弟吃鸡一键优化 — Windows 游戏一键优化工具",
+  "main": "main.js",
+  "author": "OC Bro",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable zip",
+    "test:static": "node tests/policy-static.test.js",
+    "test": "npm run test:static && node --test tests/runtime.test.js tests/pubg.test.js tests/flow.test.js tests/release.test.js",
+    "test:windows": "powershell.exe -NoProfile -File tests/backup.test.ps1 && powershell.exe -NoProfile -File tests/profiles.test.ps1 && powershell.exe -NoProfile -File tests/intel.test.ps1",
+    "release": "node tools/release.js"
+  },
+  "devDependencies": {
+    "electron": "30.5.1",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.ocbro.pubg.optimizer",
+    "productName": "OCBro_Gaming_Optimizer",
+    "copyright": "Copyright © 2026 OC Bro",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "renderer/**/*",
+      "package.json",
+      "pubg.js"
+    ],
+    "extraResources": [
+      {
+        "from": "core",
+        "to": "core",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "assets/NeonNV",
+        "to": "NeonNV",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "assets/donate.png",
+        "to": "donate.png"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "artifactName": "OCBro-Gaming-Optimizer-v${version}-green.zip"
+    },
+    "portable": {
+      "artifactName": "OCBro-Gaming-Optimizer-v${version}.exe"
+    },
+    "compression": "maximum"
+  }
+}
